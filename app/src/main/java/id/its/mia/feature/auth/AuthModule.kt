@@ -22,13 +22,3 @@ abstract class AuthModule {
         impl: RoomDatabaseWiper,
     ): DatabaseWiper
 }
-
-@Module
-@InstallIn(SingletonComponent::class)
-abstract class TempWorkCancellerModule {
-    @Binds
-    @Singleton
-    abstract fun bindWorkCanceller(
-        impl: NoOpWorkCanceller,
-    ): WorkCanceller
-}
