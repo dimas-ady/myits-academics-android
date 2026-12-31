@@ -87,6 +87,13 @@ fun SsoLoginScreen(
         if (uiState.isSuccess) onLoginSuccess()
     }
 
+    LaunchedEffect(uiState.errorMessage) {
+        if (uiState.errorMessage != null && showWebView) {
+            showWebView = false
+            webViewRef = null
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         if (!showWebView) {
             AmbientBackdrop()
@@ -241,8 +248,8 @@ fun SsoLoginScreen(
             } else {
                 SsoWebView(
                     onWebViewCreated = { webViewRef = it },
-                    onSessionCookieFound = { cookies ->
-                        viewModel.onSessionCookieDetected(cookies)
+                    onSessionCookieFound = { cookies, forceRecheck ->
+                        viewModel.onSessionCookieDetected(cookies, forceRecheck = forceRecheck)
                     },
                 )
             }
@@ -282,7 +289,7 @@ fun SsoLoginScreen(
 @Composable
 private fun SsoWebView(
     onWebViewCreated: (WebView) -> Unit,
-    onSessionCookieFound: (Map<String, String>) -> Unit,
+    onSessionCookieFound: (Map<String, String>, Boolean) -> Unit,
 ) {
     AndroidView(
         modifier = Modifier.fillMaxSize(),
@@ -296,6 +303,8 @@ private fun SsoWebView(
                 settings.allowContentAccess = false
                 CookieManager.getInstance().setAcceptCookie(true)
                 webViewClient = object : WebViewClient() {
+                    private var visitedSso = false
+
                     override fun shouldOverrideUrlLoading(
                         view: WebView?,
                         request: WebResourceRequest?,
@@ -303,16 +312,23 @@ private fun SsoWebView(
 
                     override fun onPageFinished(view: WebView?, url: String?) {
                         super.onPageFinished(view, url)
+                        if (WebViewSecurity.isSsoUrl(url)) {
+                            visitedSso = true
+                            return
+                        }
                         if (WebViewSecurity.isMiaUrl(url)) {
                             val manager = CookieManager.getInstance()
                             val miaCookies = manager.getCookie(AuthRepository.MIA_ORIGIN).orEmpty()
                             if (miaCookies.contains("${EncryptedCookieStore.SESSION_COOKIE_NAME}=")) {
                                 val ssoCookies = manager.getCookie(AuthRepository.SSO_ORIGIN).orEmpty()
+                                val forceRecheck = visitedSso
+                                visitedSso = false
                                 onSessionCookieFound(
                                     mapOf(
                                         "mia.its.ac.id" to miaCookies,
                                         "my.its.ac.id" to ssoCookies,
                                     ),
+                                    forceRecheck,
                                 )
                             }
                         }

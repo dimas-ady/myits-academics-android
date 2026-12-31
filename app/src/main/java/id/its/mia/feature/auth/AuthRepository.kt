@@ -13,11 +13,13 @@ import id.its.mia.core.network.EncryptedCookieStore
 import id.its.mia.core.network.MiaApiService
 import id.its.mia.core.network.SessionCoordinator
 import id.its.mia.core.network.StoredCookie
+import retrofit2.HttpException
 import javax.inject.Inject
 import javax.inject.Singleton
 
 sealed interface AuthResult {
     data object Success : AuthResult
+    data object NotAuthenticated : AuthResult
     data class NonStudentRole(val role: String) : AuthResult
     data class Failed(val reason: String) : AuthResult
 }
@@ -77,6 +79,11 @@ class AuthRepository @Inject constructor(
 
         val user = runCatching { apiService.getAuthUser().data }.getOrElse { err ->
             cookieStorage.clearAll()
+            if (err is HttpException && err.code() == 401) {
+                // mia.its.ac.id sets an unauthenticated myits_academics_session cookie on 401;
+                // keep WebView cookies intact so the in-progress myITS SSO flow is not disrupted.
+                return AuthResult.NotAuthenticated
+            }
             webViewBridge.clearAllCookies()
             return AuthResult.Failed(err.message ?: "Gagal memverifikasi akun myITS.")
         }

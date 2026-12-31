@@ -24,6 +24,7 @@ import id.its.mia.core.network.dto.TranscriptResponseDto
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -180,5 +181,38 @@ class AuthRepositoryTest {
         assertTrue(wiper.wiped)
         assertTrue(workCanceller.cancelled)
         assertEquals(SessionState.UNKNOWN, coordinator.sessionState.value)
+    }
+
+    @Test
+    fun completeWebViewLogin_on401GuestCookie_returnsNotAuthenticatedWithoutClearingWebView() = runTest {
+        val cookieStorage = FakeCookieStorage()
+        val bridge = FakeWebViewCookieCleaner()
+        val coordinator = SessionCoordinator()
+        val api401 = object : MiaApiService by FakeAuthApiService(role = "mhs") {
+            override suspend fun getAuthUser(): ApiEnvelope<AuthUserDto> {
+                val response = retrofit2.Response.error<ApiEnvelope<AuthUserDto>>(
+                    401,
+                    """{"code":401,"message":"Unauthorized"}""".toResponseBody(null),
+                )
+                throw retrofit2.HttpException(response)
+            }
+        }
+        val repo = AuthRepository(
+            apiService = api401,
+            cookieStorage = cookieStorage,
+            webViewBridge = bridge,
+            sessionCoordinator = coordinator,
+            profileDao = FakeProfileDao(),
+            databaseWiper = FakeDatabaseWiper(),
+            workCanceller = FakeWorkCanceller(),
+        )
+
+        val result = repo.completeWebViewLogin(
+            mapOf("mia.its.ac.id" to "myits_academics_session=guest-uuid"),
+        )
+
+        assertEquals(AuthResult.NotAuthenticated, result)
+        assertNull(cookieStorage.getCookieValue(EncryptedCookieStore.SESSION_COOKIE_NAME))
+        assertEquals(false, bridge.cleared)
     }
 }
