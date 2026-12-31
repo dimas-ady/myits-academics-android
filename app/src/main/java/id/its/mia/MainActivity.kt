@@ -73,6 +73,14 @@ class MainActivity : ComponentActivity() {
                 contract = ActivityResultContracts.RequestPermission(),
             ) { /* Permission result is checked dynamically before posting notifications. */ }
 
+            androidx.compose.runtime.SideEffect {
+                if (prefs.screenProtection) {
+                    window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                }
+            }
+
             val darkTheme = when (prefs.themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false

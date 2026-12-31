@@ -231,9 +231,8 @@ private fun openExternalMap(
         Intent.ACTION_VIEW,
         Uri.parse("geo:$latitude,$longitude?q=$latitude,$longitude($encodedLabel)"),
     )
-    if (geoIntent.resolveActivity(context.packageManager) != null) {
-        context.startActivity(geoIntent)
-    } else {
+    val opened = runCatching { context.startActivity(geoIntent) }.isSuccess
+    if (!opened) {
         val webIntent = Intent(
             Intent.ACTION_VIEW,
             Uri.parse("https://www.openstreetmap.org/?mlat=$latitude&mlon=$longitude#map=17/$latitude/$longitude"),

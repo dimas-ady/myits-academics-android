@@ -107,6 +107,10 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setDynamicColor(enabled) }
     }
 
+    fun setScreenProtection(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setScreenProtection(enabled) }
+    }
+
     fun setGradeCheckEnabled(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setGradeCheckEnabled(enabled)

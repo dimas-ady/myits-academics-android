@@ -89,6 +89,14 @@ class GradeNotificationHelper @Inject constructor(
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(contentIntent)
             .setAutoCancel(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(
+                NotificationCompat.Builder(context, CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_stat_mia_grade)
+                    .setContentTitle("Pembaruan nilai")
+                    .setContentText("Buka aplikasi untuk melihat detail.")
+                    .build(),
+            )
             .build()
 
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
