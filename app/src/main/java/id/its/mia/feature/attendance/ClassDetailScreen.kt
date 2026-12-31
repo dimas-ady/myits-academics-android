@@ -452,12 +452,6 @@ private fun MeetingItemCard(meeting: ClassMeetingEntity) {
                     meeting.dosen?.takeIf(String::isNotBlank)?.let {
                         MeetingDetailRow("Dosen", it)
                     }
-                    if (meeting.latitude != null && meeting.longitude != null) {
-                        MeetingDetailRow(
-                            "Koordinat",
-                            String.format(Locale.US, "%.5f, %.5f", meeting.latitude, meeting.longitude),
-                        )
-                    }
                     meeting.jenisIzin?.takeIf(String::isNotBlank)?.let { izin ->
                         MeetingDetailRow("Jenis Izin", izin)
                     }
@@ -469,6 +463,15 @@ private fun MeetingItemCard(meeting: ClassMeetingEntity) {
                     }
                     meeting.buktiDokumen?.takeIf(String::isNotBlank)?.let {
                         MeetingDetailRow("Bukti Dokumen", "Tersedia")
+                    }
+                    if (meeting.latitude != null && meeting.longitude != null) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        AttendanceMapCard(
+                            latitude = meeting.latitude,
+                            longitude = meeting.longitude,
+                            label = meeting.ruangan?.takeIf(String::isNotBlank)
+                                ?: "Pertemuan ${meeting.pertemuanKe}",
+                        )
                     }
                 }
             }
