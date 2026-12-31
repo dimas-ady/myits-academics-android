@@ -94,7 +94,7 @@ class AttendanceDetailViewModel @Inject constructor(
         viewModelScope.launch {
             repository.observeClassDetail(idKelas).collect { detail ->
                 if (detail != null) {
-                    val lecturers = runCatching {
+                    val rawLecturers = runCatching {
                         MiaJson.decodeFromString<List<String>>(detail.activeClass.dosenPengajarJson)
                     }.getOrElse {
                         runCatching {
@@ -104,7 +104,7 @@ class AttendanceDetailViewModel @Inject constructor(
                     }
                     _uiState.value = _uiState.value.copy(
                         activeClass = detail.activeClass,
-                        lecturers = lecturers,
+                        lecturers = splitLecturerNames(rawLecturers),
                         meetings = detail.meetings,
                         summary = AttendanceCalculator.summarize(detail.meetings),
                     )
@@ -125,3 +125,11 @@ class AttendanceDetailViewModel @Inject constructor(
         }
     }
 }
+
+private val LECTURER_SEPARATOR_REGEX = Regex("""\s*(?:\r?\n|;|\||<br\s*/?>)\s*""", RegexOption.IGNORE_CASE)
+
+internal fun splitLecturerNames(raw: List<String>): List<String> =
+    raw.flatMap { entry -> entry.split(LECTURER_SEPARATOR_REGEX) }
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .distinct()

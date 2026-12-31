@@ -52,6 +52,29 @@ class AttendanceCalculatorTest {
         assertEquals(33.33f, summary.hadirPercentage!!, 0.05f)
     }
 
+    @Test
+    fun splitLecturerNames_separatesMultiLecturerStringsAndPreservesTitleCommas() {
+        val raw = listOf(
+            "Dr. Andi Pratama, S.Kom., M.Sc.; Ir. Budi Santoso, M.T.",
+            "Dr. Citra Dewi\nDr. Andi Pratama, S.Kom., M.Sc.",
+            "Prof. Eko Wijaya | Dr. Fajar Nugroho<br>  ",
+            "",
+        )
+
+        val result = splitLecturerNames(raw)
+
+        assertEquals(
+            listOf(
+                "Dr. Andi Pratama, S.Kom., M.Sc.",
+                "Ir. Budi Santoso, M.T.",
+                "Dr. Citra Dewi",
+                "Prof. Eko Wijaya",
+                "Dr. Fajar Nugroho",
+            ),
+            result,
+        )
+    }
+
     private fun meeting(id: String, jenisHadir: String? = null, status: String?) = ClassMeetingEntity(
         idTatapMuka = id,
         idKelas = "k-1",

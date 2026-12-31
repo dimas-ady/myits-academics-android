@@ -7,8 +7,8 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -120,49 +120,7 @@ fun ClassDetailScreen(
 
                 if (state.lecturers.isNotEmpty()) {
                     item {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.large,
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                            ),
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(16.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalAlignment = Alignment.Top,
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(38.dp)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.secondaryContainer),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Person,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        modifier = Modifier.size(20.dp),
-                                    )
-                                }
-                                Column {
-                                    Text(
-                                        text = "Dosen Pengajar",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    state.lecturers.forEach { lecturer ->
-                                        Text(
-                                            text = lecturer,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            fontWeight = FontWeight.Medium,
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                        LecturersCard(lecturers = state.lecturers)
                     }
                 }
 
@@ -461,8 +419,11 @@ private fun MeetingItemCard(meeting: ClassMeetingEntity) {
                     meeting.ruangan?.takeIf(String::isNotBlank)?.let {
                         MeetingDetailRow("Ruangan", it)
                     }
-                    meeting.dosen?.takeIf(String::isNotBlank)?.let {
-                        MeetingDetailRow("Dosen", it)
+                    meeting.dosen?.takeIf(String::isNotBlank)?.let { raw ->
+                        val formatted = splitLecturerNames(listOf(raw)).joinToString("\n")
+                        if (formatted.isNotEmpty()) {
+                            MeetingDetailRow("Dosen", formatted)
+                        }
                     }
                     meeting.jenisIzin?.takeIf(String::isNotBlank)?.let { izin ->
                         MeetingDetailRow("Jenis Izin", izin)
@@ -551,4 +512,56 @@ private fun formatFullTimestamp(raw: String): String {
         return "$date · $time"
     }
     return raw
+}
+
+@Composable
+fun LecturersCard(
+    lecturers: List<String>,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+        ) {
+            Text(
+                text = if (lecturers.size > 1) "Dosen Pengajar (${lecturers.size})" else "Dosen Pengajar",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            lecturers.forEachIndexed { index, lecturer ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Person,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        text = lecturer,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                if (index < lecturers.lastIndex) {
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+                    )
+                }
+            }
+        }
+    }
 }
