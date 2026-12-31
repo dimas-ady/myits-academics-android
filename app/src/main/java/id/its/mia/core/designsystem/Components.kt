@@ -45,7 +45,7 @@ fun HeroGradientCard(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val accentGlow = Color.White.copy(alpha = 0.08f)
-    val goldAccent = ItsGoldAccent.copy(alpha = 0.22f)
+    val cyanAccent = ItsCyanAccent.copy(alpha = 0.22f)
 
     Box(
         modifier = modifier
@@ -66,9 +66,9 @@ fun HeroGradientCard(
                 center = Offset(size.width * 0.96f, size.height * 0.08f),
             )
             drawCircle(
-                color = goldAccent,
-                radius = size.minDimension * 0.22f,
-                center = Offset(size.width * 0.90f, size.height * 0.92f),
+                color = cyanAccent,
+                radius = size.minDimension * 0.26f,
+                center = Offset(size.width * 0.92f, size.height * 0.92f),
             )
         }
         content()

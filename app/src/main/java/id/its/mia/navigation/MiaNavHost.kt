@@ -31,6 +31,8 @@ import id.its.mia.feature.transcript.TranscriptScreen
 fun MiaNavHost(
     startDestination: StartDestination,
     onLoginSuccess: () -> Unit,
+    isDarkTheme: Boolean = false,
+    onToggleDarkTheme: () -> Unit = {},
     pendingRoute: String? = null,
     onPendingRouteConsumed: () -> Unit = {},
 ) {
@@ -111,6 +113,8 @@ fun MiaNavHost(
                     onReloginClick = {
                         navController.navigate(MiaRoutes.LOGIN)
                     },
+                    isDarkTheme = isDarkTheme,
+                    onToggleDarkTheme = onToggleDarkTheme,
                 )
             }
             composable(MiaRoutes.TRANSCRIPT) {
@@ -145,6 +149,8 @@ fun MiaNavHost(
                     onBiodataClick = { navController.navigate(MiaRoutes.BIODATA) },
                     onCutiClick = { navController.navigate(MiaRoutes.CUTI) },
                     onSettingsClick = { navController.navigate(MiaRoutes.SETTINGS) },
+                    isDarkTheme = isDarkTheme,
+                    onToggleDarkTheme = onToggleDarkTheme,
                 )
             }
             composable(MiaRoutes.BIODATA) {

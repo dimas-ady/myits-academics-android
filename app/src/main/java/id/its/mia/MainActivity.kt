@@ -23,7 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import id.its.mia.core.designsystem.MiaTheme
 import id.its.mia.core.network.SessionCoordinator
 import id.its.mia.core.network.SessionState
@@ -77,6 +79,12 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.DARK -> true
             }
 
+            androidx.compose.runtime.SideEffect {
+                val controller = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+                controller.isAppearanceLightStatusBars = !darkTheme
+                controller.isAppearanceLightNavigationBars = !darkTheme
+            }
+
             MiaTheme(
                 darkTheme = darkTheme,
                 dynamicColor = prefs.dynamicColor,
@@ -122,6 +130,13 @@ class MainActivity : ComponentActivity() {
                     MiaNavHost(
                         startDestination = resolved,
                         pendingRoute = pendingRoute,
+                        isDarkTheme = darkTheme,
+                        onToggleDarkTheme = {
+                            val nextMode = if (darkTheme) ThemeMode.LIGHT else ThemeMode.DARK
+                            lifecycleScope.launch {
+                                preferencesRepository.setThemeMode(nextMode)
+                            }
+                        },
                         onPendingRouteConsumed = {
                             pendingRouteState.value = null
                         },

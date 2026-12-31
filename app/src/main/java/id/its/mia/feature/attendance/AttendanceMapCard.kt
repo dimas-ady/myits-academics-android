@@ -44,7 +44,7 @@ import coil3.network.httpHeaders
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import id.its.mia.core.designsystem.ItsBlueSeed
-import id.its.mia.core.designsystem.ItsGoldAccent
+import id.its.mia.core.designsystem.ItsCyanAccent
 import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
@@ -160,7 +160,7 @@ fun AttendanceMapCard(
                         modifier = Modifier
                             .size(28.dp)
                             .clip(CircleShape)
-                            .background(ItsGoldAccent.copy(alpha = 0.35f)),
+                            .background(ItsCyanAccent.copy(alpha = 0.35f)),
                     )
                     Icon(
                         imageVector = Icons.Rounded.LocationOn,
