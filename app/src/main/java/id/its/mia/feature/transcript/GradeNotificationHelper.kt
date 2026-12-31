@@ -3,13 +3,16 @@ package id.its.mia.feature.transcript
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
+import id.its.mia.MainActivity
 import id.its.mia.R
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -68,11 +71,23 @@ class GradeNotificationHelper @Inject constructor(
             changes.take(3).joinToString(", ") { "${it.namaMk} (${it.newGrade})" }
         }
 
+        val tapIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(EXTRA_OPEN_ROUTE, ROUTE_TRANSCRIPT)
+        }
+        val contentIntent = PendingIntent.getActivity(
+            context,
+            NOTIFICATION_REQUEST_CODE,
+            tapIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_stat_mia_grade)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setContentIntent(contentIntent)
             .setAutoCancel(true)
             .build()
 
@@ -81,6 +96,9 @@ class GradeNotificationHelper @Inject constructor(
 
     companion object {
         const val CHANNEL_ID = "mia_grade_updates"
+        const val EXTRA_OPEN_ROUTE = "id.its.mia.extra.OPEN_ROUTE"
+        const val ROUTE_TRANSCRIPT = "transcript"
         private const val NOTIFICATION_ID = 4101
+        private const val NOTIFICATION_REQUEST_CODE = 4102
     }
 }

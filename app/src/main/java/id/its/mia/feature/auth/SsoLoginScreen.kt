@@ -5,15 +5,20 @@ import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -41,6 +46,21 @@ fun SsoLoginScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showWebView by remember { mutableStateOf(false) }
+    var webViewRef by remember { mutableStateOf<WebView?>(null) }
+
+    val handleBack: () -> Unit = {
+        val wv = webViewRef
+        if (wv != null && wv.canGoBack()) {
+            wv.goBack()
+        } else {
+            showWebView = false
+            webViewRef = null
+        }
+    }
+
+    BackHandler(enabled = showWebView && !uiState.isVerifying) {
+        handleBack()
+    }
 
     LaunchedEffect(uiState.isSuccess) {
         if (uiState.isSuccess) onLoginSuccess()
@@ -54,6 +74,16 @@ fun SsoLoginScreen(
                         text = if (showWebView) "Masuk myITS SSO" else "myITS Academics",
                         style = MaterialTheme.typography.titleLarge,
                     )
+                },
+                navigationIcon = {
+                    if (showWebView && !uiState.isVerifying) {
+                        IconButton(onClick = handleBack) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                contentDescription = "Kembali",
+                            )
+                        }
+                    }
                 },
             )
         },
@@ -113,6 +143,7 @@ fun SsoLoginScreen(
                 }
             } else {
                 SsoWebView(
+                    onWebViewCreated = { webViewRef = it },
                     onSessionCookieFound = { cookies ->
                         viewModel.onSessionCookieDetected(cookies)
                     },
@@ -144,12 +175,14 @@ fun SsoLoginScreen(
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 private fun SsoWebView(
+    onWebViewCreated: (WebView) -> Unit,
     onSessionCookieFound: (Map<String, String>) -> Unit,
 ) {
     AndroidView(
         modifier = Modifier.fillMaxSize(),
         factory = { context ->
             WebView(context).apply {
+                onWebViewCreated(this)
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
                 CookieManager.getInstance().setAcceptCookie(true)

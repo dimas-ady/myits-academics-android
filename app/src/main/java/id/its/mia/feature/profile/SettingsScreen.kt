@@ -1,5 +1,10 @@
 package id.its.mia.feature.profile
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -33,7 +38,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.its.mia.core.preferences.ThemeMode
@@ -45,9 +52,20 @@ fun SettingsScreen(
     onLoggedOut: () -> Unit,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val prefs = state.preferences
     var showLogoutDialog by remember { mutableStateOf(false) }
+    var notificationPermissionDenied by remember { mutableStateOf(false) }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        notificationPermissionDenied = !granted
+        if (granted) {
+            viewModel.setGradeCheckEnabled(true)
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -93,7 +111,32 @@ fun SettingsScreen(
                             }
                             Switch(
                                 checked = prefs.gradeCheckEnabled,
-                                onCheckedChange = viewModel::setGradeCheckEnabled,
+                                onCheckedChange = { enabled ->
+                                    if (enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                        val granted = ContextCompat.checkSelfPermission(
+                                            context,
+                                            Manifest.permission.POST_NOTIFICATIONS,
+                                        ) == PackageManager.PERMISSION_GRANTED
+                                        if (granted) {
+                                            notificationPermissionDenied = false
+                                            viewModel.setGradeCheckEnabled(true)
+                                        } else {
+                                            notificationPermissionLauncher.launch(
+                                                Manifest.permission.POST_NOTIFICATIONS,
+                                            )
+                                        }
+                                    } else {
+                                        notificationPermissionDenied = false
+                                        viewModel.setGradeCheckEnabled(enabled)
+                                    }
+                                },
+                            )
+                        }
+                        if (notificationPermissionDenied) {
+                            Text(
+                                text = "Izin notifikasi ditolak. Aktifkan izin notifikasi di pengaturan perangkat agar pembaruan nilai dapat tampil.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
                             )
                         }
                         if (prefs.gradeCheckEnabled) {

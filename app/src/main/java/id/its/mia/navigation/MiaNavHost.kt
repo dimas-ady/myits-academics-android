@@ -7,6 +7,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -30,6 +31,8 @@ import id.its.mia.feature.transcript.TranscriptScreen
 fun MiaNavHost(
     startDestination: StartDestination,
     onLoginSuccess: () -> Unit,
+    pendingRoute: String? = null,
+    onPendingRouteConsumed: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -39,6 +42,23 @@ fun MiaNavHost(
     val startRoute = when (startDestination) {
         StartDestination.MAIN -> MiaRoutes.HOME
         StartDestination.LOGIN -> MiaRoutes.LOGIN
+    }
+
+    LaunchedEffect(pendingRoute, startDestination) {
+        if (
+            startDestination == StartDestination.MAIN &&
+            !pendingRoute.isNullOrBlank() &&
+            MiaTopLevelDestinations.any { it.route == pendingRoute }
+        ) {
+            navController.navigate(pendingRoute) {
+                popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+            onPendingRouteConsumed()
+        }
     }
 
     Scaffold(

@@ -1,9 +1,15 @@
 package id.its.mia
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import id.its.mia.core.designsystem.MiaTheme
@@ -25,6 +32,7 @@ import id.its.mia.core.preferences.UserPreferences
 import id.its.mia.core.preferences.UserPreferencesRepository
 import id.its.mia.feature.auth.AuthRepository
 import id.its.mia.feature.auth.ForegroundSilentRefreshHost
+import id.its.mia.feature.transcript.GradeNotificationHelper
 import id.its.mia.feature.transcript.GradeSyncScheduler
 import id.its.mia.navigation.MiaNavHost
 import id.its.mia.navigation.StartDestination
@@ -46,14 +54,22 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var gradeSyncScheduler: GradeSyncScheduler
 
+    private var pendingRouteState = mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        pendingRouteState.value = extractOpenRoute(intent)
         setContent {
             val prefs by preferencesRepository.preferencesFlow.collectAsStateWithLifecycle(
                 initialValue = UserPreferences(),
             )
             val sessionState by sessionCoordinator.sessionState.collectAsStateWithLifecycle()
+            val pendingRoute by pendingRouteState
+
+            val notificationPermissionLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.RequestPermission(),
+            ) { /* Permission result is checked dynamically before posting notifications. */ }
 
             val darkTheme = when (prefs.themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
@@ -105,9 +121,24 @@ class MainActivity : ComponentActivity() {
                 } else {
                     MiaNavHost(
                         startDestination = resolved,
+                        pendingRoute = pendingRoute,
+                        onPendingRouteConsumed = {
+                            pendingRouteState.value = null
+                        },
                         onLoginSuccess = {
                             if (prefs.gradeCheckEnabled) {
                                 gradeSyncScheduler.schedule(prefs.gradeCheckIntervalHours)
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                    val granted = ContextCompat.checkSelfPermission(
+                                        this@MainActivity,
+                                        Manifest.permission.POST_NOTIFICATIONS,
+                                    ) == PackageManager.PERMISSION_GRANTED
+                                    if (!granted) {
+                                        notificationPermissionLauncher.launch(
+                                            Manifest.permission.POST_NOTIFICATIONS,
+                                        )
+                                    }
+                                }
                             }
                         },
                     )
@@ -115,4 +146,16 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val route = extractOpenRoute(intent)
+        if (route != null) {
+            pendingRouteState.value = route
+        }
+    }
+
+    private fun extractOpenRoute(intent: Intent?): String? =
+        intent?.getStringExtra(GradeNotificationHelper.EXTRA_OPEN_ROUTE)
 }
