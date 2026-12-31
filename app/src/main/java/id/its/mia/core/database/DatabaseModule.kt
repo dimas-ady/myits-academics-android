@@ -13,6 +13,7 @@ import id.its.mia.core.database.dao.ProfileDao
 import id.its.mia.core.database.dao.SemesterDao
 import id.its.mia.core.database.dao.SyncMetadataDao
 import id.its.mia.core.database.dao.TranscriptDao
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import javax.inject.Singleton
 
 @Module
@@ -21,10 +22,34 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideDatabase(@ApplicationContext context: Context): MiaDatabase =
-        Room.databaseBuilder(context, MiaDatabase::class.java, "mia.db")
+    fun provideDatabase(
+        @ApplicationContext context: Context,
+        keyProvider: DatabaseKeyProvider,
+    ): MiaDatabase {
+        System.loadLibrary("sqlcipher")
+        discardLegacyPlaintextDatabase(context)
+        return Room.databaseBuilder(context, MiaDatabase::class.java, DB_NAME)
+            .openHelperFactory(SupportOpenHelperFactory(keyProvider.getOrCreatePassphrase()))
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
+    }
+
+    private const val DB_NAME = "mia.db"
+
+    /**
+     * Versi sebelumnya menyimpan DB tanpa enkripsi. Semua data bisa disinkronkan ulang dari API,
+     * jadi berkas plaintext lama cukup dihapus sebelum membuka DB terenkripsi.
+     */
+    private fun discardLegacyPlaintextDatabase(context: Context) {
+        val file = context.getDatabasePath(DB_NAME)
+        if (!file.exists()) return
+        val header = runCatching {
+            file.inputStream().use { input -> ByteArray(15).also { input.read(it) } }
+        }.getOrNull() ?: return
+        if (String(header, Charsets.US_ASCII) == "SQLite format 3") {
+            context.deleteDatabase(DB_NAME)
+        }
+    }
 
     @Provides
     fun provideProfileDao(db: MiaDatabase): ProfileDao = db.profileDao()

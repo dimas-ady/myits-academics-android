@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -21,9 +23,28 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        // Isi lewat keystore.properties (tidak di-commit) atau variabel lingkungan MIA_*.
+        val props = Properties().apply {
+            rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+        }
+        fun cfg(key: String, env: String): String? = props.getProperty(key) ?: System.getenv(env)
+        val storePath = cfg("storeFile", "MIA_STORE_FILE")
+        if (storePath != null) {
+            create("release") {
+                storeFile = file(storePath)
+                storePassword = cfg("storePassword", "MIA_STORE_PASSWORD")
+                keyAlias = cfg("keyAlias", "MIA_KEY_ALIAS")
+                keyPassword = cfg("keyPassword", "MIA_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -91,6 +112,8 @@ dependencies {
     implementation(libs.work.runtime.ktx)
     implementation(libs.datastore.preferences)
     implementation(libs.tink.android)
+    implementation(libs.sqlcipher.android)
+    implementation(libs.androidx.sqlite)
 
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging)
