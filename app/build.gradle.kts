@@ -70,7 +70,7 @@ android {
 configurations.matching { it.name.contains("UnitTest") }.configureEach {
     resolutionStrategy {
         force(
-            "org.ow2.asm:asm:9.8",
+            "org.ow2.asm:asm:9.11.1",
             "org.ow2.asm:asm-commons:9.8",
             "org.ow2.asm:asm-tree:9.8",
             "org.ow2.asm:asm-util:9.8",
