@@ -5,7 +5,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,33 +43,18 @@ fun HeroGradientCard(
     shape: Shape = MaterialTheme.shapes.extraLarge,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val accentGlow = Color.White.copy(alpha = 0.08f)
-    val cyanAccent = ItsCyanAccent.copy(alpha = 0.22f)
-
     Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
             .background(
                 Brush.linearGradient(
-                    colors = listOf(ItsCobaltDeep, ItsBlueSeed, ItsCobaltBright),
+                    colors = listOf(ItsCobaltDeep, ItsBlueSeed, ItsCobaltMuted),
                     start = Offset.Zero,
-                    end = Offset(1100f, 750f),
+                    end = Offset(1000f, 650f),
                 ),
             ),
     ) {
-        Canvas(modifier = Modifier.matchParentSize()) {
-            drawCircle(
-                color = accentGlow,
-                radius = size.minDimension * 0.62f,
-                center = Offset(size.width * 0.96f, size.height * 0.08f),
-            )
-            drawCircle(
-                color = cyanAccent,
-                radius = size.minDimension * 0.26f,
-                center = Offset(size.width * 0.92f, size.height * 0.92f),
-            )
-        }
         content()
     }
 }
