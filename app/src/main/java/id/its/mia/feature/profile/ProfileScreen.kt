@@ -188,11 +188,6 @@ fun ProfileScreen(
                             ProfileInfoRow("Jalur Masuk", profile?.jalurMasuk ?: "—")
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                             ProfileInfoRow("Sisa Masa Studi", profile?.sisaMasaStudi?.let { "$it semester" } ?: "—")
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                            ProfileInfoRow(
-                                "Beasiswa",
-                                if (profile?.isBeasiswa == true) (profile.beasiswa ?: "Penerima Beasiswa") else "Tidak ada",
-                            )
                         }
                     }
                 }

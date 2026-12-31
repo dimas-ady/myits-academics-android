@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import id.its.mia.core.designsystem.AppDisclaimerDialog
 import id.its.mia.core.designsystem.MiaTheme
 import id.its.mia.core.network.SessionCoordinator
 import id.its.mia.core.network.SessionState
@@ -63,9 +64,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         pendingRouteState.value = extractOpenRoute(intent)
         setContent {
-            val prefs by preferencesRepository.preferencesFlow.collectAsStateWithLifecycle(
-                initialValue = UserPreferences(),
+            val prefsNullable by preferencesRepository.preferencesFlow.collectAsStateWithLifecycle(
+                initialValue = null,
             )
+            val prefs = prefsNullable ?: UserPreferences()
             val sessionState by sessionCoordinator.sessionState.collectAsStateWithLifecycle()
             val pendingRoute by pendingRouteState
 
@@ -149,6 +151,9 @@ class MainActivity : ComponentActivity() {
                             pendingRouteState.value = null
                         },
                         onLoginSuccess = {
+                            lifecycleScope.launch {
+                                preferencesRepository.setDisclaimerAccepted(true)
+                            }
                             if (prefs.gradeCheckEnabled) {
                                 gradeSyncScheduler.schedule(prefs.gradeCheckIntervalMinutes)
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -165,6 +170,22 @@ class MainActivity : ComponentActivity() {
                             }
                         },
                     )
+
+                    if (
+                        resolved == StartDestination.MAIN &&
+                        prefsNullable != null &&
+                        prefsNullable?.disclaimerAccepted == false
+                    ) {
+                        AppDisclaimerDialog(
+                            onConfirm = {
+                                lifecycleScope.launch {
+                                    preferencesRepository.setDisclaimerAccepted(true)
+                                }
+                            },
+                            confirmText = "Saya Mengerti",
+                            isDismissible = false,
+                        )
+                    }
                 }
             }
         }

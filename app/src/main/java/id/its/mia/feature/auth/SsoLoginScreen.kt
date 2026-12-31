@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Lock
@@ -50,6 +52,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import id.its.mia.core.designsystem.AppDisclaimerCard
+import id.its.mia.core.designsystem.AppDisclaimerDialog
 import id.its.mia.core.designsystem.HeroGradientCard
 import id.its.mia.core.network.EncryptedCookieStore
 
@@ -61,6 +65,7 @@ fun SsoLoginScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showWebView by remember { mutableStateOf(false) }
+    var showDisclaimerDialog by remember { mutableStateOf(false) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
 
     val handleBack: () -> Unit = {
@@ -118,7 +123,8 @@ fun SsoLoginScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 20.dp),
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -204,6 +210,12 @@ fun SsoLoginScreen(
                         }
                     }
 
+                    AppDisclaimerCard(
+                        onOpenDetails = { showDisclaimerDialog = true },
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
                     Button(
                         onClick = {
                             viewModel.dismissError()
@@ -248,6 +260,14 @@ fun SsoLoginScreen(
                 }
             }
         }
+    }
+
+    if (showDisclaimerDialog) {
+        AppDisclaimerDialog(
+            onConfirm = { showDisclaimerDialog = false },
+            confirmText = "Tutup",
+            isDismissible = true,
+        )
     }
 }
 

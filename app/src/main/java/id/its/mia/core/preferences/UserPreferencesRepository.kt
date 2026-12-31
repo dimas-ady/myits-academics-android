@@ -27,6 +27,7 @@ data class UserPreferences(
     val dynamicColor: Boolean = false,
     val gradeCheckEnabled: Boolean = true,
     val screenProtection: Boolean = true,
+    val disclaimerAccepted: Boolean = false,
     val gradeCheckIntervalMinutes: Long = DEFAULT_SYNC_INTERVAL_MINUTES,
 ) {
     companion object {
@@ -51,6 +52,7 @@ class UserPreferencesRepository @Inject constructor(
             dynamicColor = prefs[KEY_DYNAMIC_COLOR] ?: false,
             gradeCheckEnabled = prefs[KEY_GRADE_CHECK_ENABLED] ?: true,
             screenProtection = prefs[KEY_SCREEN_PROTECTION] ?: true,
+            disclaimerAccepted = prefs[KEY_DISCLAIMER_ACCEPTED] ?: false,
             gradeCheckIntervalMinutes = storedMinutes.coerceAtLeast(UserPreferences.MIN_SYNC_INTERVAL_MINUTES),
         )
     }
@@ -67,6 +69,10 @@ class UserPreferencesRepository @Inject constructor(
         context.dataStore.edit { it[KEY_SCREEN_PROTECTION] = enabled }
     }
 
+    suspend fun setDisclaimerAccepted(accepted: Boolean) {
+        context.dataStore.edit { it[KEY_DISCLAIMER_ACCEPTED] = accepted }
+    }
+
     suspend fun setGradeCheckEnabled(enabled: Boolean) {
         context.dataStore.edit { it[KEY_GRADE_CHECK_ENABLED] = enabled }
     }
@@ -80,6 +86,7 @@ class UserPreferencesRepository @Inject constructor(
     companion object {
         private val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
         private val KEY_SCREEN_PROTECTION = booleanPreferencesKey("screen_protection")
+        private val KEY_DISCLAIMER_ACCEPTED = booleanPreferencesKey("disclaimer_accepted")
         private val KEY_DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         private val KEY_GRADE_CHECK_ENABLED = booleanPreferencesKey("grade_check_enabled")
         private val KEY_GRADE_CHECK_INTERVAL_HOURS = longPreferencesKey("grade_check_interval_hours")
