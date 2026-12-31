@@ -21,6 +21,7 @@ import id.its.mia.core.network.dto.CutiHistoryItemDto
 import id.its.mia.core.network.dto.JadwalKuliahDto
 import id.its.mia.core.network.dto.KeaktifanDto
 import id.its.mia.core.network.dto.KeaktifanMahasiswaDto
+import id.its.mia.core.network.dto.KeaktifanSemesterDto
 import id.its.mia.core.network.dto.PresensiDashboardDto
 import id.its.mia.core.network.dto.SemesterDto
 import id.its.mia.core.network.dto.StudyInfoDto
@@ -108,13 +109,19 @@ private class HomeFakeApiService : MiaApiService {
     override suspend fun getClassMeetings(idKelas: String): ApiEnvelope<List<ClassMeetingDto>> = error("unused")
     override suspend fun getKeaktifanMahasiswa(): ApiEnvelope<KeaktifanDto> = ApiEnvelope(
         data = KeaktifanDto(
-            semester = "Gasal 2026/2027",
-            mahasiswa = KeaktifanMahasiswaDto(nrp = "5025211001", nama = "Budi Santoso", jurusan = "Informatika", fakultas = "FTEIC", dosenWali = "Dr. Andi"),
+            semester = KeaktifanSemesterDto(idSmt = "20261", nama = "Gasal 2026/2027"),
+            mahasiswa = KeaktifanMahasiswaDto(
+                nrp = "5025211001",
+                nama = "Budi Santoso",
+                jurusan = kotlinx.serialization.json.JsonPrimitive("Informatika"),
+                fakultas = kotlinx.serialization.json.JsonPrimitive("FTEIC"),
+                dosenWali = kotlinx.serialization.json.JsonPrimitive("Dr. Andi"),
+            ),
             smtTempuh = 7,
             sksTempuh = 120,
             sksLulus = 120,
             ipk = 3.82,
-            statusAktif = "Aktif",
+            statusAktif = kotlinx.serialization.json.JsonPrimitive("Aktif"),
         ),
     )
     override suspend fun getCutiHistory(url: String): ApiEnvelope<List<CutiHistoryItemDto>> = error("unused")

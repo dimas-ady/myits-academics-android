@@ -1,5 +1,6 @@
 package id.its.mia.feature.home
 
+import android.util.Log
 import id.its.mia.core.database.dao.AttendanceDao
 import id.its.mia.core.database.dao.ProfileDao
 import id.its.mia.core.database.dao.SemesterDao
@@ -49,48 +50,75 @@ class HomeRepository @Inject constructor(
 
     suspend fun syncHome(): Result<Unit> = runCatching {
         coroutineScope {
-            val keaktifanDef = async { apiService.getKeaktifanMahasiswa().data }
-            val infoDef = async { apiService.getLatestStudyInfo().data }
-            val dashboardDef = async { apiService.getPresensiDashboard().data }
-            val semestersDef = async { apiService.getSemesters().data.orEmpty() }
+            val keaktifanDef = async {
+                runCatching { apiService.getKeaktifanMahasiswa().data }
+                    .onFailure { Log.e(TAG, "getKeaktifanMahasiswa failed", it) }
+            }
+            val infoDef = async {
+                runCatching { apiService.getLatestStudyInfo().data }
+                    .onFailure { Log.e(TAG, "getLatestStudyInfo failed", it) }
+            }
+            val dashboardDef = async {
+                runCatching { apiService.getPresensiDashboard().data }
+                    .onFailure { Log.e(TAG, "getPresensiDashboard failed", it) }
+            }
+            val semestersDef = async {
+                runCatching { apiService.getSemesters().data.orEmpty() }
+                    .onFailure { Log.e(TAG, "getSemesters failed", it) }
+            }
 
-            val keaktifan = keaktifanDef.await()
-            val info = infoDef.await()
-            val dashboard = dashboardDef.await()
-            val semesters = semestersDef.await()
+            val keaktifanRes = keaktifanDef.await()
+            val infoRes = infoDef.await()
+            val dashboardRes = dashboardDef.await()
+            val semestersRes = semestersDef.await()
 
-            val existing = profileDao.getProfileOnce()
-            val mhs = keaktifan?.mahasiswa
-            profileDao.upsertProfile(
-                StudentProfileEntity(
-                    id = "me",
-                    nrp = mhs?.nrp ?: existing?.nrp.orEmpty(),
-                    nama = mhs?.nama ?: existing?.nama.orEmpty(),
-                    activeRole = existing?.activeRole ?: "mhs",
-                    fotoUrl = existing?.fotoUrl,
-                    jurusan = mhs?.jurusan ?: existing?.jurusan,
-                    fakultas = mhs?.fakultas ?: existing?.fakultas,
-                    dosenWali = mhs?.dosenWali ?: info?.namaDosenWali ?: existing?.dosenWali,
-                    statusAktif = keaktifan?.statusAktif ?: info?.status ?: existing?.statusAktif,
-                    semesterAktif = keaktifan?.semester
-                        ?: semesters.firstOrNull { it.isAktif == true }?.nama
-                        ?: existing?.semesterAktif,
-                    smtTempuh = keaktifan?.smtTempuh ?: existing?.smtTempuh,
-                    sksTempuh = info?.sksTempuh ?: keaktifan?.sksTempuh ?: existing?.sksTempuh,
-                    sksLulus = info?.sksLulus ?: keaktifan?.sksLulus ?: existing?.sksLulus,
-                    sksTanpaC = keaktifan?.sksTanpaC ?: existing?.sksTanpaC,
-                    ipk = info?.ipk ?: keaktifan?.ipk ?: existing?.ipk,
-                    sisaMasaStudi = keaktifan?.sisaMasaStudi ?: existing?.sisaMasaStudi,
-                    tahapKuliah = keaktifan?.tahapKuliah ?: existing?.tahapKuliah,
-                    jalurMasuk = keaktifan?.jalurMasuk ?: existing?.jalurMasuk,
-                    isBeasiswa = keaktifan?.isBeasiswa ?: existing?.isBeasiswa ?: false,
-                    beasiswa = keaktifan?.beasiswa ?: existing?.beasiswa,
-                    telepon = mhs?.telepon ?: existing?.telepon,
-                    alamatJson = if (mhs != null) MiaJson.encodeToString(mhs.alamat) else (existing?.alamatJson ?: "[]"),
-                    riwayatBss = keaktifan?.riwayatBss ?: existing?.riwayatBss,
-                    mingguKe = dashboard?.mingguKe ?: existing?.mingguKe,
-                ),
-            )
+            val keaktifan = keaktifanRes.getOrNull()
+            val info = infoRes.getOrNull()
+            val dashboard = dashboardRes.getOrNull()
+            val semesters = semestersRes.getOrDefault(emptyList())
+
+            if (keaktifanRes.isFailure && infoRes.isFailure && dashboardRes.isFailure && semestersRes.isFailure) {
+                throw (keaktifanRes.exceptionOrNull()
+                    ?: infoRes.exceptionOrNull()
+                    ?: dashboardRes.exceptionOrNull()
+                    ?: semestersRes.exceptionOrNull()
+                    ?: IllegalStateException("All home sync requests failed"))
+            }
+
+            if (keaktifan != null || info != null || dashboard != null || semesters.isNotEmpty()) {
+                val existing = profileDao.getProfileOnce()
+                val mhs = keaktifan?.mahasiswa
+                profileDao.upsertProfile(
+                    StudentProfileEntity(
+                        id = "me",
+                        nrp = mhs?.nrp ?: existing?.nrp.orEmpty(),
+                        nama = mhs?.nama ?: existing?.nama.orEmpty(),
+                        activeRole = existing?.activeRole ?: "mhs",
+                        fotoUrl = existing?.fotoUrl,
+                        jurusan = mhs?.jurusanLabel ?: existing?.jurusan,
+                        fakultas = mhs?.fakultasLabel ?: existing?.fakultas,
+                        dosenWali = mhs?.dosenWaliLabel ?: info?.namaDosenWali ?: existing?.dosenWali,
+                        statusAktif = keaktifan?.statusAktifLabel ?: info?.status ?: existing?.statusAktif,
+                        semesterAktif = keaktifan?.semesterLabel
+                            ?: semesters.firstOrNull { it.isAktif == true }?.nama
+                            ?: existing?.semesterAktif,
+                        smtTempuh = keaktifan?.smtTempuh ?: existing?.smtTempuh,
+                        sksTempuh = info?.sksTempuh ?: keaktifan?.sksTempuh ?: existing?.sksTempuh,
+                        sksLulus = info?.sksLulus ?: keaktifan?.sksLulus ?: existing?.sksLulus,
+                        sksTanpaC = keaktifan?.sksTanpaC ?: existing?.sksTanpaC,
+                        ipk = info?.ipk ?: keaktifan?.ipk ?: existing?.ipk,
+                        sisaMasaStudi = keaktifan?.sisaMasaStudiLabel ?: existing?.sisaMasaStudi,
+                        tahapKuliah = keaktifan?.tahapKuliahLabel ?: existing?.tahapKuliah,
+                        jalurMasuk = keaktifan?.jalurMasukLabel ?: existing?.jalurMasuk,
+                        isBeasiswa = keaktifan?.isBeasiswa ?: existing?.isBeasiswa ?: false,
+                        beasiswa = keaktifan?.beasiswaLabel ?: existing?.beasiswa,
+                        telepon = mhs?.telepon ?: existing?.telepon,
+                        alamatJson = if (mhs != null) MiaJson.encodeToString(mhs.alamat) else (existing?.alamatJson ?: "[]"),
+                        riwayatBss = keaktifan?.riwayatBssCount ?: existing?.riwayatBss,
+                        mingguKe = dashboard?.mingguKe ?: existing?.mingguKe,
+                    ),
+                )
+            }
 
             if (semesters.isNotEmpty()) {
                 semesterDao.upsertAll(
@@ -140,6 +168,7 @@ class HomeRepository @Inject constructor(
     }
 
     companion object {
+        private const val TAG = "MiaHomeRepo"
         const val FEATURE_KEY = "home"
     }
 }

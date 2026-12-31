@@ -24,10 +24,15 @@ enum class ThemeMode {
 
 data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val dynamicColor: Boolean = true,
+    val dynamicColor: Boolean = false,
     val gradeCheckEnabled: Boolean = true,
-    val gradeCheckIntervalHours: Long = 6L,
-)
+    val gradeCheckIntervalMinutes: Long = DEFAULT_SYNC_INTERVAL_MINUTES,
+) {
+    companion object {
+        const val MIN_SYNC_INTERVAL_MINUTES = 15L
+        const val DEFAULT_SYNC_INTERVAL_MINUTES = 30L
+    }
+}
 
 @Singleton
 class UserPreferencesRepository @Inject constructor(
@@ -37,11 +42,14 @@ class UserPreferencesRepository @Inject constructor(
         val mode = prefs[KEY_THEME_MODE]?.let { raw ->
             runCatching { ThemeMode.valueOf(raw) }.getOrNull()
         } ?: ThemeMode.SYSTEM
+        val storedMinutes = prefs[KEY_GRADE_CHECK_INTERVAL_MINUTES]
+            ?: prefs[KEY_GRADE_CHECK_INTERVAL_HOURS]?.times(60L)
+            ?: UserPreferences.DEFAULT_SYNC_INTERVAL_MINUTES
         UserPreferences(
             themeMode = mode,
-            dynamicColor = prefs[KEY_DYNAMIC_COLOR] ?: true,
+            dynamicColor = prefs[KEY_DYNAMIC_COLOR] ?: false,
             gradeCheckEnabled = prefs[KEY_GRADE_CHECK_ENABLED] ?: true,
-            gradeCheckIntervalHours = prefs[KEY_GRADE_CHECK_INTERVAL_HOURS] ?: 6L,
+            gradeCheckIntervalMinutes = storedMinutes.coerceAtLeast(UserPreferences.MIN_SYNC_INTERVAL_MINUTES),
         )
     }
 
@@ -57,8 +65,10 @@ class UserPreferencesRepository @Inject constructor(
         context.dataStore.edit { it[KEY_GRADE_CHECK_ENABLED] = enabled }
     }
 
-    suspend fun setGradeCheckIntervalHours(hours: Long) {
-        context.dataStore.edit { it[KEY_GRADE_CHECK_INTERVAL_HOURS] = hours.coerceAtLeast(1L) }
+    suspend fun setGradeCheckIntervalMinutes(minutes: Long) {
+        context.dataStore.edit {
+            it[KEY_GRADE_CHECK_INTERVAL_MINUTES] = minutes.coerceAtLeast(UserPreferences.MIN_SYNC_INTERVAL_MINUTES)
+        }
     }
 
     companion object {
@@ -66,5 +76,6 @@ class UserPreferencesRepository @Inject constructor(
         private val KEY_DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         private val KEY_GRADE_CHECK_ENABLED = booleanPreferencesKey("grade_check_enabled")
         private val KEY_GRADE_CHECK_INTERVAL_HOURS = longPreferencesKey("grade_check_interval_hours")
+        private val KEY_GRADE_CHECK_INTERVAL_MINUTES = longPreferencesKey("grade_check_interval_minutes")
     }
 }

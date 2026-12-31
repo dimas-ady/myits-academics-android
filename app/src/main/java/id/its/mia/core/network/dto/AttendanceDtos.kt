@@ -48,7 +48,7 @@ data class ClassDetailDto(
     @SerialName("is_pjj") val isPjj: Boolean? = null,
     @SerialName("bentuk_kelas") val bentukKelas: String? = null,
     @SerialName("jadwal_kuliah") val jadwalKuliah: List<JadwalKuliahDto> = emptyList(),
-    @SerialName("dosen_pengajar") val dosenPengajar: List<LecturerDto> = emptyList(),
+    @SerialName("dosen_pengajar") val dosenPengajar: List<String> = emptyList(),
     @SerialName("dosen_pengajar_rencana") val dosenPengajarRencana: List<LecturerDto> = emptyList(),
 )
 

@@ -22,9 +22,9 @@ class GradeSyncScheduler @Inject constructor(
     private val workManager: WorkManager,
 ) : WorkCanceller {
 
-    fun schedule(intervalHours: Long = DEFAULT_INTERVAL_HOURS) {
-        val safeHours = intervalHours.coerceAtLeast(1L)
-        val request = PeriodicWorkRequestBuilder<GradeCheckWorker>(safeHours, TimeUnit.HOURS)
+    fun schedule(intervalMinutes: Long = DEFAULT_INTERVAL_MINUTES) {
+        val safeMinutes = intervalMinutes.coerceAtLeast(MIN_INTERVAL_MINUTES)
+        val request = PeriodicWorkRequestBuilder<GradeCheckWorker>(safeMinutes, TimeUnit.MINUTES)
             .setConstraints(
                 Constraints.Builder()
                     .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -44,7 +44,8 @@ class GradeSyncScheduler @Inject constructor(
 
     companion object {
         const val UNIQUE_WORK_NAME = "mia_grade_check"
-        const val DEFAULT_INTERVAL_HOURS = 6L
+        const val MIN_INTERVAL_MINUTES = 15L
+        const val DEFAULT_INTERVAL_MINUTES = 30L
     }
 }
 

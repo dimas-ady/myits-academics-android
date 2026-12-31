@@ -1,6 +1,17 @@
 package id.its.mia.feature.attendance
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -9,13 +20,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,16 +40,27 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.its.mia.core.database.entity.ClassMeetingEntity
+import id.its.mia.core.designsystem.ExpressiveSectionHeader
+import id.its.mia.core.designsystem.HeroGradientCard
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -49,12 +77,18 @@ fun ClassDetailScreen(
     }
 
     Scaffold(
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
+                windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                ),
                 title = {
                     Text(
                         text = state.activeClass?.namaMk ?: "Detail Kelas",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
                     )
                 },
                 navigationIcon = {
@@ -74,11 +108,11 @@ fun ClassDetailScreen(
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item {
-                    SummaryCard(summary = state.summary)
+                    SummaryRingCard(summary = state.summary)
                 }
 
                 if (state.lecturers.isNotEmpty()) {
@@ -86,15 +120,43 @@ fun ClassDetailScreen(
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.large,
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            ),
                         ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                Text("Dosen Pengajar", style = MaterialTheme.typography.titleSmall)
-                                Spacer(modifier = Modifier.height(6.dp))
-                                state.lecturers.forEach { lecturer ->
-                                    Text(
-                                        text = "• ${lecturer.nama.orEmpty()}",
-                                        style = MaterialTheme.typography.bodyMedium,
+                            Row(
+                                modifier = Modifier.padding(16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.Top,
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Person,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.size(20.dp),
                                     )
+                                }
+                                Column {
+                                    Text(
+                                        text = "Dosen Pengajar",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    state.lecturers.forEach { lecturer ->
+                                        Text(
+                                            text = lecturer,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Medium,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -102,11 +164,7 @@ fun ClassDetailScreen(
                 }
 
                 item {
-                    Text(
-                        text = "Riwayat Tatap Muka",
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
+                    ExpressiveSectionHeader(title = "Riwayat Tatap Muka")
                 }
 
                 if (state.meetings.isEmpty()) {
@@ -114,7 +172,7 @@ fun ClassDetailScreen(
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.large,
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
                         ) {
                             Text(
                                 text = "Belum ada riwayat pertemuan untuk kelas ini.",
@@ -135,27 +193,70 @@ fun ClassDetailScreen(
 }
 
 @Composable
-private fun SummaryCard(summary: AttendanceSummary) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-    ) {
+private fun SummaryRingCard(summary: AttendanceSummary) {
+    val onHero = androidx.compose.ui.graphics.Color.White
+    val targetProgress = ((summary.hadirPercentage ?: 0f) / 100f).coerceIn(0f, 1f)
+    val animatedProgress by animateFloatAsState(
+        targetValue = targetProgress,
+        animationSpec = tween(durationMillis = 700),
+        label = "attendanceRing",
+    )
+
+    HeroGradientCard {
         Column(modifier = Modifier.padding(20.dp)) {
-            Text("Ringkasan Kehadiran", style = MaterialTheme.typography.labelLarge)
-            Text(
-                text = summary.hadirPercentage?.let { String.format(Locale.US, "%.1f%%", it) } ?: "—",
-                style = MaterialTheme.typography.displayMedium,
-            )
-            Text(
-                text = "Berdasarkan ${summary.recordedTotal} pertemuan tercatat",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
-            )
-            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
+                Box(
+                    modifier = Modifier.size(104.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val stroke = 20f
+                        drawArc(
+                            color = onHero.copy(alpha = 0.22f),
+                            startAngle = -90f,
+                            sweepAngle = 360f,
+                            useCenter = false,
+                            style = Stroke(width = stroke, cap = StrokeCap.Round),
+                        )
+                        drawArc(
+                            color = onHero,
+                            startAngle = -90f,
+                            sweepAngle = 360f * animatedProgress,
+                            useCenter = false,
+                            style = Stroke(width = stroke, cap = StrokeCap.Round),
+                        )
+                    }
+                    Text(
+                        text = summary.hadirPercentage?.let { String.format(Locale.US, "%.0f%%", it) } ?: "—",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Black,
+                        color = onHero,
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Ringkasan Kehadiran",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = onHero.copy(alpha = 0.85f),
+                    )
+                    Text(
+                        text = summary.hadirPercentage?.let { String.format(Locale.US, "%.1f%%", it) } ?: "—",
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.Black,
+                        color = onHero,
+                    )
+                    Text(
+                        text = "Berdasarkan ${summary.recordedTotal} pertemuan tercatat",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = onHero.copy(alpha = 0.85f),
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -170,27 +271,74 @@ private fun SummaryCard(summary: AttendanceSummary) {
 
 @Composable
 private fun CountChip(label: String, count: Int, modifier: Modifier = Modifier) {
+    val onHero = androidx.compose.ui.graphics.Color.White
     Surface(
         modifier = modifier,
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        shape = MaterialTheme.shapes.medium,
+        color = onHero.copy(alpha = 0.14f),
+        contentColor = onHero,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(text = count.toString(), style = MaterialTheme.typography.titleMedium)
-            Text(text = label, style = MaterialTheme.typography.labelSmall)
+            Text(
+                text = count.toString(),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = onHero.copy(alpha = 0.85f),
+            )
         }
     }
 }
 
 @Composable
 private fun MeetingItemCard(meeting: ClassMeetingEntity) {
+    var expanded by remember(meeting.idTatapMuka) { mutableStateOf(false) }
+
+    val rawStatus = meeting.jenisHadir?.takeIf(String::isNotBlank)
+        ?: meeting.status?.takeIf(String::isNotBlank)
+        ?: "Belum tercatat"
+    val (statusLabel, badgeBg, badgeFg) = when (rawStatus.trim().lowercase()) {
+        "h", "hadir", "present" -> Triple(
+            "Hadir",
+            MaterialTheme.colorScheme.tertiaryContainer,
+            MaterialTheme.colorScheme.onTertiaryContainer,
+        )
+        "i", "izin", "excused" -> Triple(
+            "Izin",
+            MaterialTheme.colorScheme.secondaryContainer,
+            MaterialTheme.colorScheme.onSecondaryContainer,
+        )
+        "s", "sakit", "sick" -> Triple(
+            "Sakit",
+            MaterialTheme.colorScheme.secondaryContainer,
+            MaterialTheme.colorScheme.onSecondaryContainer,
+        )
+        "a", "alpa", "absen" -> Triple(
+            "Alpa",
+            MaterialTheme.colorScheme.errorContainer,
+            MaterialTheme.colorScheme.onErrorContainer,
+        )
+        else -> Triple(
+            rawStatus,
+            MaterialTheme.colorScheme.surfaceContainerHighest,
+            MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { expanded = !expanded },
         shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -201,20 +349,30 @@ private fun MeetingItemCard(meeting: ClassMeetingEntity) {
                 Text(
                     text = "Pertemuan ${meeting.pertemuanKe}",
                     style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                 )
-                val statusText = meeting.status?.takeIf(String::isNotBlank)
-                    ?: meeting.jenisHadir?.takeIf(String::isNotBlank)
-                    ?: "Belum tercatat"
-                Surface(
-                    shape = MaterialTheme.shapes.extraSmall,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text(
-                        text = statusText,
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                    Surface(
+                        shape = CircleShape,
+                        color = badgeBg,
+                        contentColor = badgeFg,
+                    ) {
+                        Text(
+                            text = statusLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
+                    }
+                    Icon(
+                        imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                        contentDescription = if (expanded) "Tutup detail" else "Lihat detail",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }
@@ -231,12 +389,13 @@ private fun MeetingItemCard(meeting: ClassMeetingEntity) {
                 Text(
                     text = topik,
                     style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(top = 6.dp),
                 )
             }
             val meta = listOfNotNull(
-                meeting.via?.takeIf(String::isNotBlank)?.let { "Via $it" },
-                meeting.jamCatat?.takeIf(String::isNotBlank)?.let { "Dicatat $it" },
+                meeting.via?.takeIf(String::isNotBlank)?.let { formatViaShort(it) },
+                meeting.jamCatat?.takeIf(String::isNotBlank)?.let { "Dicatat ${formatShortTime(it)}" },
             ).joinToString(" · ")
             if (meta.isNotEmpty()) {
                 Text(
@@ -246,14 +405,132 @@ private fun MeetingItemCard(meeting: ClassMeetingEntity) {
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
-            meeting.jenisIzin?.takeIf(String::isNotBlank)?.let { izin ->
-                Text(
-                    text = "Izin: $izin${meeting.alasan?.let { " — $it" }.orEmpty()}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
+
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(top = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    Spacer(modifier = Modifier.height(2.dp))
+                    meeting.status?.takeIf(String::isNotBlank)?.let {
+                        MeetingDetailRow("Status Sesi", it.replaceFirstChar(Char::uppercase))
+                    }
+                    meeting.jenisHadir?.takeIf(String::isNotBlank)?.let {
+                        MeetingDetailRow("Kehadiran", "$statusLabel ($it)")
+                    }
+                    meeting.jenisHadirTm?.takeIf(String::isNotBlank)?.let {
+                        MeetingDetailRow("Tipe TM", it)
+                    }
+                    meeting.via?.takeIf(String::isNotBlank)?.let {
+                        MeetingDetailRow("Metode Presensi", formatViaLabel(it))
+                    }
+                    meeting.jamCatat?.takeIf(String::isNotBlank)?.let {
+                        MeetingDetailRow("Waktu Tercatat", formatFullTimestamp(it))
+                    }
+                    val scheduleRange = listOfNotNull(
+                        meeting.jamMulai?.takeIf(String::isNotBlank),
+                        meeting.jamSelesai?.takeIf(String::isNotBlank),
+                    ).joinToString(" – ")
+                    if (scheduleRange.isNotEmpty()) {
+                        MeetingDetailRow("Jam Jadwal", scheduleRange)
+                    }
+                    val actualRange = listOfNotNull(
+                        meeting.tmMulai?.takeIf(String::isNotBlank)?.let(::formatShortTime),
+                        meeting.tmSelesai?.takeIf(String::isNotBlank)?.let(::formatShortTime),
+                    ).joinToString(" – ")
+                    if (actualRange.isNotEmpty()) {
+                        MeetingDetailRow("Pelaksanaan", actualRange)
+                    }
+                    meeting.ruangan?.takeIf(String::isNotBlank)?.let {
+                        MeetingDetailRow("Ruangan", it)
+                    }
+                    meeting.dosen?.takeIf(String::isNotBlank)?.let {
+                        MeetingDetailRow("Dosen", it)
+                    }
+                    if (meeting.latitude != null && meeting.longitude != null) {
+                        MeetingDetailRow(
+                            "Koordinat",
+                            String.format(Locale.US, "%.5f, %.5f", meeting.latitude, meeting.longitude),
+                        )
+                    }
+                    meeting.jenisIzin?.takeIf(String::isNotBlank)?.let { izin ->
+                        MeetingDetailRow("Jenis Izin", izin)
+                    }
+                    meeting.alasan?.takeIf(String::isNotBlank)?.let {
+                        MeetingDetailRow("Alasan", it)
+                    }
+                    meeting.isIzinDisetujui?.let { approved ->
+                        MeetingDetailRow("Status Izin", if (approved) "Disetujui" else "Menunggu")
+                    }
+                    meeting.buktiDokumen?.takeIf(String::isNotBlank)?.let {
+                        MeetingDetailRow("Bukti Dokumen", "Tersedia")
+                    }
+                }
             }
         }
     }
+}
+
+@Composable
+private fun MeetingDetailRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+private fun formatViaShort(via: String): String = when (via.trim().uppercase()) {
+    "W" -> "Via Web"
+    "M", "APP" -> "Via Mobile"
+    "QR" -> "Via QR"
+    "MHS" -> "Mandiri"
+    else -> "Via $via"
+}
+
+private fun formatViaLabel(via: String): String = when (via.trim().uppercase()) {
+    "W" -> "Web / Portal (W)"
+    "M", "APP" -> "Aplikasi Mobile ($via)"
+    "QR" -> "QR Code (QR)"
+    "MHS" -> "Mandiri Mahasiswa (MHS)"
+    else -> via
+}
+
+private fun formatShortTime(raw: String): String {
+    val tIndex = raw.indexOf('T')
+    return if (tIndex >= 0 && raw.length >= tIndex + 6) {
+        raw.substring(tIndex + 1, tIndex + 6)
+    } else if (raw.length >= 5) {
+        raw.take(5)
+    } else {
+        raw
+    }
+}
+
+private fun formatFullTimestamp(raw: String): String {
+    val tIndex = raw.indexOf('T')
+    if (tIndex > 0 && raw.length >= tIndex + 9) {
+        val date = raw.substring(0, tIndex)
+        val time = raw.substring(tIndex + 1, tIndex + 9)
+        return "$date · $time"
+    }
+    return raw
 }

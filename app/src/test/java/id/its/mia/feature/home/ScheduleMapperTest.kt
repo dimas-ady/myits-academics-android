@@ -1,9 +1,13 @@
 package id.its.mia.feature.home
 
 import id.its.mia.core.database.entity.ActiveClassEntity
+import id.its.mia.core.database.entity.SemesterRefEntity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.DayOfWeek
+import java.time.LocalDate
 
 class ScheduleMapperTest {
 
@@ -66,5 +70,46 @@ class ScheduleMapperTest {
         val tuesdaySlots = ScheduleMapper.forDay(classes, DayOfWeek.TUESDAY)
         assertEquals(1, tuesdaySlots.size)
         assertEquals(true, tuesdaySlots[0].isPjj)
+    }
+
+    @Test
+    fun evaluateLecturePeriod_returnsOutOfSessionWhenMingguKeIsZeroOrOutsideSemesterDates() {
+        val semester = SemesterRefEntity(
+            id = "20261",
+            nama = "Gasal 2026/2027",
+            namaEn = "Odd 2026/2027",
+            isAktif = true,
+            tanggalMulai = "2026-09-01",
+            tanggalSelesai = "2026-12-20",
+        )
+
+        assertFalse(
+            ScheduleMapper.evaluateLecturePeriod(
+                semesters = listOf(semester),
+                mingguKe = 0,
+                today = LocalDate.of(2026, 10, 10),
+            ).isInSession,
+        )
+        assertFalse(
+            ScheduleMapper.evaluateLecturePeriod(
+                semesters = listOf(semester),
+                mingguKe = null,
+                today = LocalDate.of(2026, 12, 31),
+            ).isInSession,
+        )
+        assertFalse(
+            ScheduleMapper.evaluateLecturePeriod(
+                semesters = listOf(semester),
+                mingguKe = null,
+                today = LocalDate.of(2026, 8, 15),
+            ).isInSession,
+        )
+        assertTrue(
+            ScheduleMapper.evaluateLecturePeriod(
+                semesters = listOf(semester),
+                mingguKe = 6,
+                today = LocalDate.of(2026, 10, 10),
+            ).isInSession,
+        )
     }
 }

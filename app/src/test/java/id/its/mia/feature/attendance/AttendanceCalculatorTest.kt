@@ -34,6 +34,24 @@ class AttendanceCalculatorTest {
         assertNull(summary.hadirPercentage)
     }
 
+    @Test
+    fun summarize_prioritizesJenisHadirOverSessionLifecycleStatus() {
+        val meetings = listOf(
+            meeting("1", jenisHadir = "H", status = "selesai"),
+            meeting("2", jenisHadir = "I", status = "selesai"),
+            meeting("3", jenisHadir = "A", status = "selesai"),
+            meeting("4", jenisHadir = null, status = "selesai"),
+        )
+
+        val summary = AttendanceCalculator.summarize(meetings)
+
+        assertEquals(1, summary.hadirCount)
+        assertEquals(1, summary.izinSakitCount)
+        assertEquals(1, summary.alpaOtherCount)
+        assertEquals(3, summary.recordedTotal)
+        assertEquals(33.33f, summary.hadirPercentage!!, 0.05f)
+    }
+
     private fun meeting(id: String, jenisHadir: String? = null, status: String?) = ClassMeetingEntity(
         idTatapMuka = id,
         idKelas = "k-1",

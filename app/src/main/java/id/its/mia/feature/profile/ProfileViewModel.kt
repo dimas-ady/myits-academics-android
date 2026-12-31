@@ -111,18 +111,18 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.setGradeCheckEnabled(enabled)
             if (enabled) {
-                gradeSyncScheduler.schedule(uiState.value.preferences.gradeCheckIntervalHours)
+                gradeSyncScheduler.schedule(uiState.value.preferences.gradeCheckIntervalMinutes)
             } else {
                 gradeSyncScheduler.cancelAllBackgroundSync()
             }
         }
     }
 
-    fun setGradeCheckInterval(hours: Long) {
+    fun setGradeCheckIntervalMinutes(minutes: Long) {
         viewModelScope.launch {
-            preferencesRepository.setGradeCheckIntervalHours(hours)
+            preferencesRepository.setGradeCheckIntervalMinutes(minutes)
             if (uiState.value.preferences.gradeCheckEnabled) {
-                gradeSyncScheduler.schedule(hours)
+                gradeSyncScheduler.schedule(minutes)
             }
         }
     }

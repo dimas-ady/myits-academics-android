@@ -1,9 +1,16 @@
 package id.its.mia.feature.home
 
 import id.its.mia.core.database.entity.ActiveClassEntity
+import id.its.mia.core.database.entity.SemesterRefEntity
 import id.its.mia.core.network.MiaJson
 import id.its.mia.core.network.dto.JadwalKuliahDto
 import java.time.DayOfWeek
+import java.time.LocalDate
+
+data class LecturePeriodStatus(
+    val isInSession: Boolean,
+    val reason: String? = null,
+)
 
 data class ScheduleSlot(
     val idKelas: String,
@@ -18,6 +25,43 @@ data class ScheduleSlot(
 )
 
 object ScheduleMapper {
+
+    fun evaluateLecturePeriod(
+        semesters: List<SemesterRefEntity>,
+        mingguKe: Int?,
+        today: LocalDate = LocalDate.now(),
+    ): LecturePeriodStatus {
+        if (mingguKe != null && mingguKe <= 0) {
+            return LecturePeriodStatus(
+                isInSession = false,
+                reason = "Sedang di luar masa perkuliahan / libur semester.",
+            )
+        }
+        val activeSemester = semesters.firstOrNull { it.isAktif }
+        if (activeSemester != null) {
+            val start = parseIsoDate(activeSemester.tanggalMulai)
+            val end = parseIsoDate(activeSemester.tanggalSelesai)
+            if (start != null && today.isBefore(start)) {
+                return LecturePeriodStatus(
+                    isInSession = false,
+                    reason = "Masa perkuliahan ${activeSemester.nama} belum dimulai.",
+                )
+            }
+            if (end != null && today.isAfter(end)) {
+                return LecturePeriodStatus(
+                    isInSession = false,
+                    reason = "Masa perkuliahan ${activeSemester.nama} telah berakhir.",
+                )
+            }
+        }
+        return LecturePeriodStatus(isInSession = true)
+    }
+
+    private fun parseIsoDate(raw: String?): LocalDate? {
+        val trimmed = raw?.trim().orEmpty()
+        if (trimmed.length < 10) return null
+        return runCatching { LocalDate.parse(trimmed.take(10)) }.getOrNull()
+    }
 
     fun mapAndSortByDay(classes: List<ActiveClassEntity>): Map<DayOfWeek, List<ScheduleSlot>> {
         val slots = classes.flatMap { activeClass ->

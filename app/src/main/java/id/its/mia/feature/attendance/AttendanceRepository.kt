@@ -1,5 +1,6 @@
 package id.its.mia.feature.attendance
 
+import android.util.Log
 import id.its.mia.core.database.dao.AttendanceDao
 import id.its.mia.core.database.dao.SyncMetadataDao
 import id.its.mia.core.database.entity.ActiveClassEntity
@@ -67,17 +68,29 @@ class AttendanceRepository @Inject constructor(
                 sessionStatus = "ACTIVE",
             ),
         )
-    }
+    }.onFailure { Log.e(TAG, "syncClasses failed", it) }
 
     suspend fun syncClassDetail(idKelas: String): Result<Unit> = runCatching {
         coroutineScope {
-            val detailDef = async { apiService.getClassDetail(idKelas).data }
-            val meetingsDef = async { apiService.getClassMeetings(idKelas).data.orEmpty() }
+            val detailDef = async {
+                runCatching { apiService.getClassDetail(idKelas).data }
+                    .onFailure { Log.e(TAG, "getClassDetail($idKelas) failed", it) }
+            }
+            val meetingsDef = async {
+                runCatching { apiService.getClassMeetings(idKelas).data.orEmpty() }
+                    .onFailure { Log.e(TAG, "getClassMeetings($idKelas) failed", it) }
+            }
 
-            val detail = detailDef.await()
-            val meetings = meetingsDef.await()
+            val detailRes = detailDef.await()
+            val meetingsRes = meetingsDef.await()
 
-            if (detail != null) {
+            if (detailRes.isFailure && meetingsRes.isFailure) {
+                throw (meetingsRes.exceptionOrNull()
+                    ?: detailRes.exceptionOrNull()
+                    ?: IllegalStateException("Class detail and meetings sync failed"))
+            }
+
+            detailRes.getOrNull()?.let { detail ->
                 attendanceDao.upsertClass(
                     ActiveClassEntity(
                         idKelas = detail.idKelas,
@@ -97,40 +110,43 @@ class AttendanceRepository @Inject constructor(
                 )
             }
 
-            attendanceDao.replaceMeetings(
-                idKelas = idKelas,
-                meetings = meetings.map { dto ->
-                    ClassMeetingEntity(
-                        idTatapMuka = dto.idTatapMuka,
-                        idKelas = dto.idKelas.ifBlank { idKelas },
-                        pertemuanKe = dto.pertemuanKe,
-                        tanggal = dto.tanggal,
-                        hari = dto.hari,
-                        jamMulai = dto.jamMulai,
-                        jamSelesai = dto.jamSelesai,
-                        tmMulai = dto.tmMulai,
-                        tmSelesai = dto.tmSelesai,
-                        dosen = dto.dosen,
-                        ruangan = dto.ruangan,
-                        topikKuliah = dto.topikKuliah,
-                        jenisHadir = dto.jenisHadir,
-                        jenisHadirTm = dto.jenisHadirTm,
-                        status = dto.status,
-                        via = dto.via,
-                        jamCatat = dto.jamCatat,
-                        latitude = dto.latitude,
-                        longitude = dto.longitude,
-                        jenisIzin = dto.jenisIzin,
-                        alasan = dto.alasan,
-                        buktiDokumen = dto.buktiDokumen,
-                        isIzinDisetujui = dto.isIzinDisetujui,
-                    )
-                },
-            )
+            meetingsRes.getOrNull()?.let { meetings ->
+                attendanceDao.replaceMeetings(
+                    idKelas = idKelas,
+                    meetings = meetings.map { dto ->
+                        ClassMeetingEntity(
+                            idTatapMuka = dto.idTatapMuka,
+                            idKelas = dto.idKelas.ifBlank { idKelas },
+                            pertemuanKe = dto.pertemuanKe,
+                            tanggal = dto.tanggal,
+                            hari = dto.hari,
+                            jamMulai = dto.jamMulai,
+                            jamSelesai = dto.jamSelesai,
+                            tmMulai = dto.tmMulai,
+                            tmSelesai = dto.tmSelesai,
+                            dosen = dto.dosen,
+                            ruangan = dto.ruangan,
+                            topikKuliah = dto.topikKuliah,
+                            jenisHadir = dto.jenisHadir,
+                            jenisHadirTm = dto.jenisHadirTm,
+                            status = dto.status,
+                            via = dto.via,
+                            jamCatat = dto.jamCatat,
+                            latitude = dto.latitude,
+                            longitude = dto.longitude,
+                            jenisIzin = dto.jenisIzin,
+                            alasan = dto.alasan,
+                            buktiDokumen = dto.buktiDokumen,
+                            isIzinDisetujui = dto.isIzinDisetujui,
+                        )
+                    },
+                )
+            }
         }
     }
 
     companion object {
+        private const val TAG = "MiaAttendanceRepo"
         const val FEATURE_KEY = "attendance"
     }
 }

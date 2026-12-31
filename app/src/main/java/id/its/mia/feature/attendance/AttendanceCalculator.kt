@@ -17,8 +17,10 @@ object AttendanceCalculator {
         var alpaOther = 0
 
         meetings.forEach { meeting ->
-            val raw = meeting.status?.takeIf { it.isNotBlank() }
-                ?: meeting.jenisHadir?.takeIf { it.isNotBlank() }
+            val raw = meeting.jenisHadir?.takeIf { it.isNotBlank() }
+                ?: meeting.status?.takeIf {
+                    it.isNotBlank() && it.trim().lowercase() !in SESSION_LIFECYCLE_STATUSES
+                }
                 ?: return@forEach
             val normalized = raw.trim().lowercase()
             when {
@@ -38,4 +40,12 @@ object AttendanceCalculator {
             hadirPercentage = percentage,
         )
     }
+
+    private val SESSION_LIFECYCLE_STATUSES = setOf(
+        "selesai",
+        "berlangsung",
+        "belum dimulai",
+        "belum mulai",
+        "terjadwal",
+    )
 }

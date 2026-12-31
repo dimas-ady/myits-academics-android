@@ -127,7 +127,7 @@ class MainActivity : ComponentActivity() {
                         },
                         onLoginSuccess = {
                             if (prefs.gradeCheckEnabled) {
-                                gradeSyncScheduler.schedule(prefs.gradeCheckIntervalHours)
+                                gradeSyncScheduler.schedule(prefs.gradeCheckIntervalMinutes)
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                     val granted = ContextCompat.checkSelfPermission(
                                         this@MainActivity,

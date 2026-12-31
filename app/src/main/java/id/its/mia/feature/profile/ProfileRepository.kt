@@ -1,5 +1,6 @@
 package id.its.mia.feature.profile
 
+import android.util.Log
 import id.its.mia.core.database.dao.CutiDao
 import id.its.mia.core.database.dao.ProfileDao
 import id.its.mia.core.database.dao.SyncMetadataDao
@@ -41,44 +42,66 @@ class ProfileRepository @Inject constructor(
 
     suspend fun syncProfileAndBiodata(): Result<Unit> = runCatching {
         coroutineScope {
-            val authDef = async { apiService.getAuthUser().data }
-            val keaktifanDef = async { apiService.getKeaktifanMahasiswa().data }
-            val biodataDef = async { apiService.getBiodataKementerian().data }
+            val authRes = async {
+                runCatching { apiService.getAuthUser().data }
+                    .onFailure { Log.e(TAG, "getAuthUser failed", it) }
+            }
+            val keaktifanRes = async {
+                runCatching { apiService.getKeaktifanMahasiswa().data }
+                    .onFailure { Log.e(TAG, "getKeaktifanMahasiswa failed", it) }
+            }
+            val biodataRes = async {
+                runCatching { apiService.getBiodataKementerian().data }
+                    .onFailure { Log.e(TAG, "getBiodataKementerian failed", it) }
+            }
 
-            val auth = authDef.await()
-            val keaktifan = keaktifanDef.await()
-            val biodata = biodataDef.await()
+            val authResult = authRes.await()
+            val keaktifanResult = keaktifanRes.await()
+            val biodataResult = biodataRes.await()
 
-            val existing = profileDao.getProfileOnce()
-            val mhs = keaktifan?.mahasiswa
-            profileDao.upsertProfile(
-                StudentProfileEntity(
-                    id = "me",
-                    nrp = mhs?.nrp ?: auth?.preferredUsername ?: existing?.nrp.orEmpty(),
-                    nama = mhs?.nama ?: auth?.name ?: existing?.nama.orEmpty(),
-                    activeRole = auth?.activeRole ?: existing?.activeRole ?: "mhs",
-                    fotoUrl = auth?.picture ?: existing?.fotoUrl,
-                    jurusan = mhs?.jurusan ?: existing?.jurusan,
-                    fakultas = mhs?.fakultas ?: existing?.fakultas,
-                    dosenWali = mhs?.dosenWali ?: existing?.dosenWali,
-                    statusAktif = keaktifan?.statusAktif ?: existing?.statusAktif,
-                    semesterAktif = keaktifan?.semester ?: existing?.semesterAktif,
-                    smtTempuh = keaktifan?.smtTempuh ?: existing?.smtTempuh,
-                    sksTempuh = keaktifan?.sksTempuh ?: existing?.sksTempuh,
-                    sksLulus = keaktifan?.sksLulus ?: existing?.sksLulus,
-                    sksTanpaC = keaktifan?.sksTanpaC ?: existing?.sksTanpaC,
-                    ipk = keaktifan?.ipk ?: existing?.ipk,
-                    sisaMasaStudi = keaktifan?.sisaMasaStudi ?: existing?.sisaMasaStudi,
-                    tahapKuliah = keaktifan?.tahapKuliah ?: existing?.tahapKuliah,
-                    jalurMasuk = keaktifan?.jalurMasuk ?: existing?.jalurMasuk,
-                    isBeasiswa = keaktifan?.isBeasiswa ?: existing?.isBeasiswa ?: false,
-                    beasiswa = keaktifan?.beasiswa ?: existing?.beasiswa,
-                    telepon = mhs?.telepon ?: existing?.telepon,
-                    alamatJson = if (mhs != null) MiaJson.encodeToString(mhs.alamat) else (existing?.alamatJson ?: "[]"),
-                    riwayatBss = keaktifan?.riwayatBss ?: existing?.riwayatBss,
-                    mingguKe = existing?.mingguKe,
-                ),
-            )
+            val auth = authResult.getOrNull()
+            val keaktifan = keaktifanResult.getOrNull()
+            val biodata = biodataResult.getOrNull()
+
+            if (authResult.isFailure && keaktifanResult.isFailure && biodataResult.isFailure) {
+                throw (keaktifanResult.exceptionOrNull()
+                    ?: biodataResult.exceptionOrNull()
+                    ?: authResult.exceptionOrNull()
+                    ?: IllegalStateException("All profile sync requests failed"))
+            }
+
+            if (auth != null || keaktifan != null) {
+                val existing = profileDao.getProfileOnce()
+                val mhs = keaktifan?.mahasiswa
+                profileDao.upsertProfile(
+                    StudentProfileEntity(
+                        id = "me",
+                        nrp = mhs?.nrp ?: auth?.preferredUsername ?: existing?.nrp.orEmpty(),
+                        nama = mhs?.nama ?: auth?.name ?: existing?.nama.orEmpty(),
+                        activeRole = auth?.activeRole ?: existing?.activeRole ?: "mhs",
+                        fotoUrl = auth?.picture ?: existing?.fotoUrl,
+                        jurusan = mhs?.jurusanLabel ?: existing?.jurusan,
+                        fakultas = mhs?.fakultasLabel ?: existing?.fakultas,
+                        dosenWali = mhs?.dosenWaliLabel ?: existing?.dosenWali,
+                        statusAktif = keaktifan?.statusAktifLabel ?: existing?.statusAktif,
+                        semesterAktif = keaktifan?.semesterLabel ?: existing?.semesterAktif,
+                        smtTempuh = keaktifan?.smtTempuh ?: existing?.smtTempuh,
+                        sksTempuh = keaktifan?.sksTempuh ?: existing?.sksTempuh,
+                        sksLulus = keaktifan?.sksLulus ?: existing?.sksLulus,
+                        sksTanpaC = keaktifan?.sksTanpaC ?: existing?.sksTanpaC,
+                        ipk = keaktifan?.ipk ?: existing?.ipk,
+                        sisaMasaStudi = keaktifan?.sisaMasaStudiLabel ?: existing?.sisaMasaStudi,
+                        tahapKuliah = keaktifan?.tahapKuliahLabel ?: existing?.tahapKuliah,
+                        jalurMasuk = keaktifan?.jalurMasukLabel ?: existing?.jalurMasuk,
+                        isBeasiswa = keaktifan?.isBeasiswa ?: existing?.isBeasiswa ?: false,
+                        beasiswa = keaktifan?.beasiswaLabel ?: existing?.beasiswa,
+                        telepon = mhs?.telepon ?: existing?.telepon,
+                        alamatJson = if (mhs != null) MiaJson.encodeToString(mhs.alamat) else (existing?.alamatJson ?: "[]"),
+                        riwayatBss = keaktifan?.riwayatBssCount ?: existing?.riwayatBss,
+                        mingguKe = existing?.mingguKe,
+                    ),
+                )
+            }
 
             if (biodata != null) {
                 profileDao.upsertBiodata(
@@ -131,9 +154,10 @@ class ProfileRepository @Inject constructor(
             cutiDao.upsertAll(items)
         }
         response.links?.next?.takeIf { it.isNotBlank() }
-    }
+    }.onFailure { Log.e(TAG, "syncCutiHistory failed", it) }
 
     companion object {
+        private const val TAG = "MiaProfileRepo"
         const val FEATURE_KEY = "profile"
         const val DEFAULT_CUTI_URL = "https://mia.its.ac.id/api/cuti/riwayat"
     }

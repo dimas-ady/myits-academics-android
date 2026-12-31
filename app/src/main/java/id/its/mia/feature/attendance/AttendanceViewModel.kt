@@ -71,7 +71,7 @@ class AttendanceViewModel @Inject constructor(
 
 data class ClassDetailUiState(
     val activeClass: ActiveClassEntity? = null,
-    val lecturers: List<LecturerDto> = emptyList(),
+    val lecturers: List<String> = emptyList(),
     val meetings: List<ClassMeetingEntity> = emptyList(),
     val summary: AttendanceSummary = AttendanceSummary(0, 0, 0, 0, null),
     val isRefreshing: Boolean = false,
@@ -95,8 +95,13 @@ class AttendanceDetailViewModel @Inject constructor(
             repository.observeClassDetail(idKelas).collect { detail ->
                 if (detail != null) {
                     val lecturers = runCatching {
-                        MiaJson.decodeFromString<List<LecturerDto>>(detail.activeClass.dosenPengajarJson)
-                    }.getOrDefault(emptyList())
+                        MiaJson.decodeFromString<List<String>>(detail.activeClass.dosenPengajarJson)
+                    }.getOrElse {
+                        runCatching {
+                            MiaJson.decodeFromString<List<LecturerDto>>(detail.activeClass.dosenPengajarJson)
+                                .mapNotNull { it.nama?.takeIf(String::isNotBlank) }
+                        }.getOrDefault(emptyList())
+                    }
                     _uiState.value = _uiState.value.copy(
                         activeClass = detail.activeClass,
                         lecturers = lecturers,

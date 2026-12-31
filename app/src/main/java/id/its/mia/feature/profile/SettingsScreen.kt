@@ -141,15 +141,29 @@ fun SettingsScreen(
                         }
                         if (prefs.gradeCheckEnabled) {
                             Text("Interval pengecekan", style = MaterialTheme.typography.labelLarge)
+                            val intervalOptions = listOf(
+                                15L to "15 mnt",
+                                30L to "30 mnt",
+                                60L to "1 jam",
+                                180L to "3 jam",
+                                360L to "6 jam",
+                                720L to "12 jam",
+                                1440L to "24 jam",
+                            )
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(listOf(3L, 6L, 12L, 24L)) { hours ->
+                                items(intervalOptions) { (minutes, label) ->
                                     FilterChip(
-                                        selected = prefs.gradeCheckIntervalHours == hours,
-                                        onClick = { viewModel.setGradeCheckInterval(hours) },
-                                        label = { Text("$hours jam") },
+                                        selected = prefs.gradeCheckIntervalMinutes == minutes,
+                                        onClick = { viewModel.setGradeCheckIntervalMinutes(minutes) },
+                                        label = { Text(label) },
                                     )
                                 }
                             }
+                            Text(
+                                text = "Batas minimum pengecekan latar belakang Android adalah 15 menit.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
                 }

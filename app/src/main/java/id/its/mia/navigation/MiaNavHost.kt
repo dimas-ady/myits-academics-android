@@ -44,14 +44,14 @@ fun MiaNavHost(
         StartDestination.LOGIN -> MiaRoutes.LOGIN
     }
 
-    LaunchedEffect(pendingRoute, startDestination) {
+        LaunchedEffect(pendingRoute, startDestination) {
         if (
             startDestination == StartDestination.MAIN &&
             !pendingRoute.isNullOrBlank() &&
             MiaTopLevelDestinations.any { it.route == pendingRoute }
         ) {
             navController.navigate(pendingRoute) {
-                popUpTo(navController.graph.findStartDestination().id) {
+                popUpTo(MiaRoutes.HOME) {
                     saveState = true
                 }
                 launchSingleTop = true
@@ -64,13 +64,16 @@ fun MiaNavHost(
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
+                NavigationBar(
+                    containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLowest,
+                    contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+                ) {
                     MiaTopLevelDestinations.forEach { dest ->
                         NavigationBarItem(
                             selected = currentRoute == dest.route,
                             onClick = {
                                 navController.navigate(dest.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
+                                    popUpTo(MiaRoutes.HOME) {
                                         saveState = true
                                     }
                                     launchSingleTop = true

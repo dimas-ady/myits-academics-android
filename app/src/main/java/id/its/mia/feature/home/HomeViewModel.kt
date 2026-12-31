@@ -20,6 +20,8 @@ data class HomeUiState(
     val profile: StudentProfileEntity? = null,
     val todaySlots: List<ScheduleSlot> = emptyList(),
     val weeklySchedule: Map<DayOfWeek, List<ScheduleSlot>> = emptyMap(),
+    val isInLecturePeriod: Boolean = true,
+    val lecturePeriodNote: String? = null,
     val lastSyncedAt: Long? = null,
     val isRefreshing: Boolean = false,
     val isOffline: Boolean = false,
@@ -44,12 +46,19 @@ class HomeViewModel @Inject constructor(
         isOffline,
         showWeekly,
     ) { cached, sessionState, refreshing, offline, weekly ->
-        val today = LocalDate.now().dayOfWeek
+        val today = LocalDate.now()
         val weeklyMap = ScheduleMapper.mapAndSortByDay(cached.classes)
+        val periodStatus = ScheduleMapper.evaluateLecturePeriod(
+            semesters = cached.semesters,
+            mingguKe = cached.profile?.mingguKe,
+            today = today,
+        )
         HomeUiState(
             profile = cached.profile,
-            todaySlots = weeklyMap[today].orEmpty(),
+            todaySlots = if (periodStatus.isInSession) weeklyMap[today.dayOfWeek].orEmpty() else emptyList(),
             weeklySchedule = weeklyMap,
+            isInLecturePeriod = periodStatus.isInSession,
+            lecturePeriodNote = periodStatus.reason,
             lastSyncedAt = cached.lastSyncedAt,
             isRefreshing = refreshing,
             isOffline = offline,
