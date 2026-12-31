@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -94,6 +95,8 @@ fun HomeScreen(
                                 text = "Halo, $firstName",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             state.profile?.semesterAktif?.let { smt ->
                                 Text(
@@ -145,7 +148,10 @@ fun HomeScreen(
                     if (state.profile == null && state.isRefreshing) {
                         ExpressiveShimmerCard(height = 200.dp)
                     } else {
-                        HeroAcademicCard(profile = state.profile)
+                        HeroAcademicCard(
+                            profile = state.profile,
+                            isInLecturePeriod = state.isInLecturePeriod,
+                        )
                     }
                 }
 
@@ -263,7 +269,10 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HeroAcademicCard(profile: StudentProfileEntity?) {
+private fun HeroAcademicCard(
+    profile: StudentProfileEntity?,
+    isInLecturePeriod: Boolean,
+) {
     val onHero = androidx.compose.ui.graphics.Color.White
     HeroGradientCard {
         Column(modifier = Modifier.padding(22.dp)) {
@@ -289,6 +298,7 @@ private fun HeroAcademicCard(profile: StudentProfileEntity?) {
                     )
                 }
                 profile?.mingguKe?.let { week ->
+                    val badgeLabel = if (!isInLecturePeriod || week <= 0) "Masa Libur" else "Minggu ke-$week"
                     Surface(
                         shape = CircleShape,
                         color = onHero.copy(alpha = 0.18f),
@@ -305,7 +315,7 @@ private fun HeroAcademicCard(profile: StudentProfileEntity?) {
                                 modifier = Modifier.size(12.dp),
                             )
                             Text(
-                                text = "Minggu ke-$week",
+                                text = badgeLabel,
                                 style = MaterialTheme.typography.labelMedium,
                             )
                         }

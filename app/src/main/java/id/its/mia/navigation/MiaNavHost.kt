@@ -46,7 +46,7 @@ fun MiaNavHost(
         StartDestination.LOGIN -> MiaRoutes.LOGIN
     }
 
-        LaunchedEffect(pendingRoute, startDestination) {
+    LaunchedEffect(pendingRoute, startDestination) {
         if (
             startDestination == StartDestination.MAIN &&
             !pendingRoute.isNullOrBlank() &&
