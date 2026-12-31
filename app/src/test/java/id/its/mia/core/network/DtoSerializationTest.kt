@@ -133,6 +133,32 @@ class DtoSerializationTest {
     }
 
     @Test
+    fun classMeeting_parsesRecorderDeviceIpAndApproverFields() {
+        val raw = """
+            {
+              "code": 200,
+              "data": [
+                {
+                  "id_tatap_muka": "tm-2",
+                  "id_kelas": "k-1",
+                  "pertemuan_ke": 2,
+                  "pencatat": "Dimas Adiyaksa",
+                  "ip_address": "10.125.147.140",
+                  "user_agent": "Firefox v155.0 on Linux x86_64",
+                  "disetujui_oleh": "Dr. Dosen"
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val meeting = json.decodeFromString<ApiEnvelope<List<ClassMeetingDto>>>(raw).data!!.single()
+        assertEquals("Dimas Adiyaksa", meeting.pencatat)
+        assertEquals("10.125.147.140", meeting.ipAddress)
+        assertEquals("Firefox v155.0 on Linux x86_64", meeting.userAgent)
+        assertEquals("Dr. Dosen", meeting.disetujuiOleh)
+    }
+
+    @Test
     fun cutiHistory_parsesEmptyArrayWithLinksAndMeta() {
         val raw = """
             {

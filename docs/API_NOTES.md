@@ -56,7 +56,8 @@ Respons asli mengembalikan beberapa field sebagai objek/array objek:
 - Field `status` merepresentasikan **siklus sesi pertemuan** (contoh: `"selesai"`).
 - Status **kehadiran mahasiswa** berada di field **`jenis_hadir`** (`"H"`, `"I"`, `"S"`, `"A"`, dst.).
 - `jam_catat` berformat ISO-8601 lengkap dengan zona waktu (contoh: `2026-09-09T08:58:34.474171+07:00`).
-- **Solusi di kode:** `AttendanceCalculator` dan badge di `ClassDetailScreen` memprioritaskan `jenis_hadir` dan mengabaikan kata siklus sesi (`"selesai"`, `"berlangsung"`, `"belum dimulai"`, `"belum mulai"`, `"terjadwal"`).
+- Field pencatatan tambahan yang tersedia dari server asli: `pencatat`, `ip_address`, `user_agent`, dan `disetujui_oleh`.
+- **Solusi di kode:** `AttendanceCalculator` dan badge di `ClassDetailScreen` memprioritaskan `jenis_hadir` dan mengabaikan kata siklus sesi (`"selesai"`, `"berlangsung"`, `"belum dimulai"`, `"belum mulai"`, `"terjadwal"`). `ClassMeetingDto` & `ClassMeetingEntity` (Room schema v2) menyimpan dan menampilkan `pencatat`, `user_agent`, `ip_address`, dan `disetujui_oleh`.
 
 ---
 

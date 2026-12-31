@@ -429,6 +429,15 @@ private fun MeetingItemCard(meeting: ClassMeetingEntity) {
                     meeting.via?.takeIf(String::isNotBlank)?.let {
                         MeetingDetailRow("Metode Presensi", formatViaLabel(it))
                     }
+                    meeting.pencatat?.takeIf(String::isNotBlank)?.let {
+                        MeetingDetailRow("Pencatat Presensi", it)
+                    }
+                    meeting.userAgent?.takeIf(String::isNotBlank)?.let {
+                        MeetingDetailRow("Perangkat", it)
+                    }
+                    meeting.ipAddress?.takeIf(String::isNotBlank)?.let {
+                        MeetingDetailRow("Alamat IP", it)
+                    }
                     meeting.jamCatat?.takeIf(String::isNotBlank)?.let {
                         MeetingDetailRow("Waktu Tercatat", formatFullTimestamp(it))
                     }
@@ -460,6 +469,9 @@ private fun MeetingItemCard(meeting: ClassMeetingEntity) {
                     }
                     meeting.isIzinDisetujui?.let { approved ->
                         MeetingDetailRow("Status Izin", if (approved) "Disetujui" else "Menunggu")
+                    }
+                    meeting.disetujuiOleh?.takeIf(String::isNotBlank)?.let {
+                        MeetingDetailRow("Disetujui Oleh", it)
                     }
                     meeting.buktiDokumen?.takeIf(String::isNotBlank)?.let {
                         MeetingDetailRow("Bukti Dokumen", "Tersedia")

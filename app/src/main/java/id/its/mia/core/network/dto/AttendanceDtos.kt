@@ -77,6 +77,9 @@ data class ClassMeetingDto(
     @SerialName("jenis_hadir_tm") val jenisHadirTm: String? = null,
     val status: String? = null,
     val via: String? = null,
+    val pencatat: String? = null,
+    @SerialName("ip_address") val ipAddress: String? = null,
+    @SerialName("user_agent") val userAgent: String? = null,
     @SerialName("jam_catat") val jamCatat: String? = null,
     val latitude: Double? = null,
     val longitude: Double? = null,
@@ -84,4 +87,5 @@ data class ClassMeetingDto(
     val alasan: String? = null,
     @SerialName("bukti_dokumen") val buktiDokumen: String? = null,
     @SerialName("is_izin_disetujui") val isIzinDisetujui: Boolean? = null,
+    @SerialName("disetujui_oleh") val disetujuiOleh: String? = null,
 )

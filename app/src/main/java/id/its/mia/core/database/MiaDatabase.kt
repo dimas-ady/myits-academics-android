@@ -30,7 +30,7 @@ import id.its.mia.core.database.entity.TranscriptCourseEntity
         CutiHistoryEntity::class,
         SyncMetadataEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class MiaDatabase : RoomDatabase() {

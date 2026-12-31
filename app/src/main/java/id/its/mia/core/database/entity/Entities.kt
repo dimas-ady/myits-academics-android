@@ -116,6 +116,10 @@ data class ClassMeetingEntity(
     val alasan: String?,
     val buktiDokumen: String?,
     val isIzinDisetujui: Boolean?,
+    val pencatat: String? = null,
+    val ipAddress: String? = null,
+    val userAgent: String? = null,
+    val disetujuiOleh: String? = null,
 )
 
 @Entity(tableName = "biodata")

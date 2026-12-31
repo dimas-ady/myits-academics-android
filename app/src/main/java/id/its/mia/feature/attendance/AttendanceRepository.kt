@@ -138,6 +138,10 @@ class AttendanceRepository @Inject constructor(
                             alasan = dto.alasan,
                             buktiDokumen = dto.buktiDokumen,
                             isIzinDisetujui = dto.isIzinDisetujui,
+                            pencatat = dto.pencatat,
+                            ipAddress = dto.ipAddress,
+                            userAgent = dto.userAgent,
+                            disetujuiOleh = dto.disetujuiOleh,
                         )
                     },
                 )
