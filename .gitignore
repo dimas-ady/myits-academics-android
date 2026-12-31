@@ -6,3 +6,11 @@ build/
 */build/
 .idea/
 *.iml
+
+# Secrets & signing
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+google-services.json

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Tanpa cleartext untuk semua domain; hanya CA sistem yang dipercaya. -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!--
+        Pinning SPKI pada rantai CA (intermediate + root), bukan leaf, supaya rotasi sertifikat
+        rutin ITS tidak merusak aplikasi. Pin berakhir otomatis pada tanggal expiration.
+        Diambil dari rantai mia.its.ac.id / my.its.ac.id (Sectigo R36 -> R46 -> USERTrust RSA).
+    -->
+    <domain-config>
+        <domain includeSubdomains="true">its.ac.id</domain>
+        <pin-set expiration="2027-12-31">
+            <pin digest="SHA-256">KqkYYX5LYAYP7XGemqzbtPPIA8x7BS/BbOIcAXf3j2k=</pin>
+            <pin digest="SHA-256">Douxi77vs4G+Ib/BogbTFymEYq0QSFXwSgVCaZcI09Q=</pin>
+            <pin digest="SHA-256">x4QzPSC810K5/cMjb05Qm4k3Bw5zBn4lTdO/nEW/Td4=</pin>
+        </pin-set>
+    </domain-config>
+</network-security-config>
