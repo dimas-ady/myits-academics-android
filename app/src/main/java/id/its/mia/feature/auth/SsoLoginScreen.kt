@@ -308,7 +308,7 @@ private fun SsoWebView(
                     override fun shouldOverrideUrlLoading(
                         view: WebView?,
                         request: WebResourceRequest?,
-                    ): Boolean = !WebViewSecurity.isTrustedUrl(request?.url?.toString())
+                    ): Boolean = !WebViewSecurity.isInteractiveLoginUrl(request?.url?.toString())
 
                     override fun onPageFinished(view: WebView?, url: String?) {
                         super.onPageFinished(view, url)
