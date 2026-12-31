@@ -2,30 +2,38 @@
 
 Aplikasi pendamping akademik Android native (**Kotlin + Jetpack Compose + Material 3 Expressive**) untuk mahasiswa Institut Teknologi Sepuluh Nopember (ITS) yang terhubung langsung ke `https://mia.its.ac.id/api` tanpa server backend perantara.
 
-> **Status:** v1 (Read-Only, Role Mahasiswa `mhs`) — Seluruh layar utama telah dibangun, diuji unit test (**31/31 lulus**), dan diverifikasi langsung dengan akun mahasiswa nyata di emulator Android.
+> **Disclaimer:** Proyek ini bersifat **tidak resmi** (independen) dan tidak berafiliasi dengan Institut Teknologi Sepuluh Nopember (ITS). Seluruh autentikasi dilakukan langsung melalui halaman resmi **myITS SSO**.
 
 ---
 
 ## Fitur Utama
 
-- **Beranda Akademik (`HomeScreen`)**
-  - Hero card **IPK Kumulatif**, **SKS Lulus / Tempuh**, status akademik, dan minggu perkuliahan aktif (`minggu_ke`).
-  - Jadwal hari ini dan mingguan (`AnimatedContent`) yang otomatis mendeteksi **masa libur / di luar masa perkuliahan** berdasarkan `minggu_ke` dan rentang `tanggal_mulai`–`tanggal_selesai` semester aktif.
-  - Tetap dapat dibaca saat offline menggunakan cache lokal Room.
-- **Nilai & Transkrip (`TranscriptScreen`)**
-  - Ringkasan IPK resmi transkrip, progress bar kelulusan SKS, dan rincian `tahap_kuliah`.
-  - Grafik **Estimasi IPS (berdasarkan transkrip)** yang dihitung lokal dari `sum(sxn) / sum(sks)` untuk mata kuliah bernilai valid.
-  - Pencarian mata kuliah/kode MK serta filter per semester dan per nilai huruf.
-  - Pengecekan nilai otomatis di latar belakang (`WorkManager` + `GradeCheckWorker`, OkHttp-only tanpa WebView) dengan notifikasi lokal yang langsung membuka tab **Nilai** saat diketuk.
-- **Presensi & Riwayat Tatap Muka (`AttendanceListScreen`, `ClassDetailScreen`)**
+- **Beranda Akademik**
+  - Ringkasan **IPK Kumulatif**, **SKS Lulus / Tempuh**, status akademik, dan minggu perkuliahan aktif (`minggu_ke`).
+  - Jadwal hari ini dan mingguan yang otomatis mendeteksi **masa libur / di luar masa perkuliahan** berdasarkan `minggu_ke` dan rentang tanggal semester aktif.
+  - Tombol cepat mode terang/gelap langsung dari bilah atas.
+  - Tetap dapat dibaca saat offline menggunakan cache lokal terenkripsi.
+- **Nilai & Transkrip**
+  - Ringkasan IPK resmi transkrip, progres kelulusan SKS, dan rincian tahap kuliah.
+  - Grafik **Estimasi IPS** yang dihitung lokal dari nilai transkrip yang valid.
+  - Pencarian mata kuliah/kode MK serta filter berdasarkan semester dan nilai huruf.
+  - Pengecekan nilai otomatis di latar belakang (`WorkManager`, OkHttp-only tanpa WebView) dengan notifikasi privat yang langsung membuka tab **Nilai** saat diketuk.
+- **Presensi & Riwayat Tatap Muka**
   - Daftar kelas aktif beserta jumlah pertemuan terisi dan indikator PJJ.
-  - Ringkasan kehadiran dengan **animated circular progress ring** (`Hadir`, `Izin/Sakit`, `Alpa/Lain`).
-  - Kartu pertemuan yang dapat diperluas (*expandable*) untuk melihat detail lengkap: status sesi, kehadiran, tipe TM, metode presensi, waktu tercatat, jam jadwal & pelaksanaan, ruangan, dosen, koordinat, dan detail izin.
+  - Ringkasan kehadiran dengan indikator progres animasi (`Hadir`, `Izin/Sakit`, `Alpa/Lain`).
+  - Kartu pertemuan yang dapat diperluas (*expandable*) untuk melihat:
+    - Status sesi, jenis kehadiran, tipe tatap muka, metode presensi, waktu tercatat, ruangan, dan dosen pengajar.
+    - Pratinjau lokasi **OpenStreetMap** (saat koordinat tersedia) dengan tombol **Buka Peta** ke aplikasi peta eksternal.
+    - Informasi pencatat presensi (`pencatat`, perangkat, IP, dan pihak yang menyetujui bila tersedia).
 - **Profil, Biodata PDDIKTI, Riwayat Cuti & Pengaturan**
-  - Profil akademik lengkap (program studi, fakultas, dosen wali, jalur masuk, sisa masa studi, beasiswa).
+  - Informasi akademik lengkap (program studi, fakultas, dosen wali, jalur masuk, sisa masa studi, beasiswa).
   - Biodata PDDIKTI dengan **NIK disamarkan secara default** dan tombol intip sementara.
-  - Riwayat cuti akademik terpaginasi (`links.next`).
-  - Pengaturan notifikasi nilai (interval: **15 mnt** [minimum WorkManager], **30 mnt** [default], **1 jam**, **3 jam**, **6 jam**, **12 jam**, **24 jam**), tema (Sistem / Terang / Gelap), warna dinamis (Material You opsional; default **ITS Navy + Gold**), dan Logout bersih.
+  - Riwayat cuti akademik terpaginasi.
+  - Pengaturan:
+    - Interval cek nilai otomatis: **15 mnt** (minimum WorkManager), **30 mnt** (default), **1 jam**, **3 jam**, **6 jam**, **12 jam**, atau **24 jam**.
+    - Tema (**Sistem** / **Terang** / **Gelap**), tombol cepat mode gelap, dan opsi warna dinamis (Material You; default **ITS Navy + Slate Cyan**).
+    - **Lindungi layar** (`FLAG_SECURE`) aktif secara default untuk mencegah screenshot dan pratinjau di layar *recents*.
+    - Logout bersih.
 
 ---
 
@@ -33,11 +41,11 @@ Aplikasi pendamping akademik Android native (**Kotlin + Jetpack Compose + Materi
 
 | Lapisan | Teknologi |
 |---|---|
-| Bahasa & UI | Kotlin 2.x, Jetpack Compose, **Material 3 Expressive**, **Plus Jakarta Sans** (bundel lokal di `res/font/`) |
-| Arsitektur | Single-module (`:app`), package-by-feature, MVVM + UDF, Room sebagai *Single Source of Truth* |
-| DI & Background | Hilt, Hilt-Work, WorkManager (`GradeCheckWorker` OkHttp-only) |
+| Bahasa & UI | Kotlin 2.x, Jetpack Compose, Material 3 Expressive, **Plus Jakarta Sans** (lokal di `res/font/`) |
+| Arsitektur | Single-module (`:app`), *package-by-feature*, MVVM + UDF, Room sebagai *Single Source of Truth* |
+| DI & Background | Hilt, Hilt-Work, WorkManager (`GradeCheckWorker`, OkHttp-only) |
 | Jaringan & JSON | OkHttp 4, Retrofit 2, Kotlinx Serialization (lenient JSON), Coil 3 |
-| Keamanan & Storage | Google Tink (`tink-android`) + Android Keystore untuk cookie terenkripsi, DataStore Preferences, Room + KSP |
+| Keamanan & Storage | **SQLCipher** (database terenkripsi), **Google Tink** + Android Keystore (cookie & passphrase DB), DataStore Preferences |
 | Pengujian | JUnit 4, Coroutines Test, MockWebServer, Room Testing, Work Testing, Robolectric |
 
 ### Struktur Proyek
@@ -45,17 +53,17 @@ Aplikasi pendamping akademik Android native (**Kotlin + Jetpack Compose + Materi
 ```text
 app/src/main/java/id/its/mia/
 ├── core/
-│   ├── database/        # MiaDatabase, entities, DAOs, LocalDataCleaner
-│   ├── designsystem/    # Color (ITS Navy/Gold), Type (Plus Jakarta Sans), Shape, Theme, Components
+│   ├── database/        # MiaDatabase (SQLCipher), DatabaseKeyProvider, entities, DAOs, LocalDataCleaner
+│   ├── designsystem/    # Color (ITS Navy & Slate Cyan), Type (Plus Jakarta Sans), Shape, Theme, Components
 │   ├── network/         # MiaApiService, DTOs, EncryptedCookieStore, Interceptors, SessionCoordinator
 │   └── preferences/     # UserPreferencesRepository (DataStore)
 ├── feature/
-│   ├── auth/            # SsoLoginScreen (WebView SSO + BackHandler), ForegroundSilentRefreshHost, AuthRepository
+│   ├── auth/            # SsoLoginScreen, WebViewSecurity, ForegroundSilentRefreshHost, AuthRepository
 │   ├── home/            # HomeScreen, HomeViewModel, HomeRepository, ScheduleMapper
 │   ├── transcript/      # TranscriptScreen, TranscriptCalculator, GradeDiffEngine, GradeCheckWorker, Notifier
-│   ├── attendance/      # AttendanceListScreen, ClassDetailScreen, AttendanceCalculator, AttendanceRepository
+│   ├── attendance/      # AttendanceListScreen, ClassDetailScreen, AttendanceMapCard, AttendanceCalculator, Repository
 │   └── profile/         # ProfileScreen, BiodataScreen, CutiHistoryScreen, SettingsScreen, ProfileRepository
-├── navigation/          # MiaDestinations, MiaNavHost (4-tab expressive NavigationBar)
+├── navigation/          # MiaDestinations, MiaNavHost (4-tab NavigationBar)
 ├── MainActivity.kt
 └── MiaApplication.kt
 ```
@@ -64,51 +72,61 @@ app/src/main/java/id/its/mia/
 
 ## Keamanan & Privasi
 
-- **Zero Backend:** Seluruh permintaan langsung dari perangkat ke `https://mia.its.ac.id/api`.
-- **Tanpa Penyimpanan Kredensial:** Login dilakukan melalui WebView **myITS SSO** resmi. Aplikasi tidak pernah meminta atau menyimpan username/password.
-- **Penyimpanan Cookie Terenkripsi:** Cookie `myits_academics_session` (dan `CSRF-TOKEN` secara pasif) disimpan terenkripsi dengan Google Tink + Android Keystore. Cookie di WebView `CookieManager` segera dibersihkan setelah diekstrak.
-- **Boundary Latar Belakang:** `GradeCheckWorker` tidak pernah membuat `WebView`; jika sesi habis, status sesi ditandai `EXPIRED` secara senyap tanpa spam notifikasi.
-- **Logout Bersih:** Menghapus cookie terenkripsi, `CookieManager`, seluruh tabel Room, dan membatalkan jadwal WorkManager.
-- **Backup Dimatikan:** `android:allowBackup="false"` dan aturan eksklusi di `res/xml/data_extraction_rules.xml`.
-- **Logging Debug Aman:** `HttpLoggingInterceptor` hanya aktif pada `BuildConfig.DEBUG` dengan header `Cookie`, `Set-Cookie`, dan `X-CSRF-TOKEN` di-redact.
+Ringkasan kontrol keamanan utama (detail lengkap di [docs/SECURITY.md](docs/SECURITY.md)):
+
+- **Zero Backend & Tanpa Kredensial:** Permintaan dikirim langsung ke `https://mia.its.ac.id/api`. Login melalui WebView resmi **myITS SSO** dengan allowlist host eksak (`mia.its.ac.id` dan `my.its.ac.id`, HTTPS saja).
+- **Penyimpanan Terenkripsi:** Cookie sesi dienkripsi dengan Tink AES-256-GCM (kunci di Android Keystore, TTL lokal maks. 30 hari) dan database Room dienkripsi dengan **SQLCipher**.
+- **Transport Aman:** Cleartext dilarang dan pinning SPKI rantai CA diterapkan pada `*.its.ac.id`.
+- **Privasi Layar & Notifikasi:** `FLAG_SECURE` aktif secara default; notifikasi nilai memakai `VISIBILITY_PRIVATE` agar detail tidak tampil di *lock screen*.
+- **Backup Dinonaktifkan:** Seluruh domain data dikecualikan dari *cloud backup* dan *device transfer*.
+- **Logout Bersih:** Menghapus cookie (OkHttp & WebView), `WebStorage`, seluruh tabel database, jadwal WorkManager, notifikasi aktif, dan cache aplikasi.
 
 ---
 
 ## Build, Run & Test
 
 ### Prasyarat
-- Android Studio (disarankan menggunakan JDK bawaan Android Studio / JDK 17)
+- Android Studio terbaru (disarankan untuk sinkronisasi Gradle & emulator)
+- JDK 17+ (konfigurasi Gradle Daemon JVM sudah disertakan di `gradle/gradle-daemon-jvm.properties`)
 - Android SDK (`minSdk = 26`, `targetSdk = 35`)
-- Perangkat Android fisik atau Emulator (mis. `Medium_Phone`)
+- Perangkat Android fisik atau emulator
 
-### Menjalankan Unit Test & Build
+### Perintah Umum
 
 ```bash
-# Jalankan seluruh unit test (31 test)
+# Jalankan seluruh unit test (35 test)
 ./gradlew :app:testDebugUnitTest
 
 # Build APK debug
 ./gradlew :app:assembleDebug
 
-# Install & jalankan di perangkat/emulator yang tersambung
+# Build APK release (R8 minify & shrink resources aktif)
+./gradlew :app:assembleRelease
+
+# Install & jalankan APK debug di perangkat/emulator
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n id.its.mia/.MainActivity
 ```
 
-> **Catatan `JAVA_HOME`:** Jika terminal memakai JDK/JRE yang tidak memiliki `javac` (mis. `/usr/lib/jvm/java-25-openjdk` pada beberapa instalasi Linux), jalankan build melalui Android Studio atau arahkan `JAVA_HOME` ke JDK 17 / JBR bawaan Android Studio sebelum menjalankan `./gradlew`.
+### Signing Release (Opsional)
+
+Release build otomatis menandatangani APK apabila tersedia berkas `keystore.properties` di root proyek (tidak di-commit ke Git) atau variabel lingkungan berikut:
+
+- `storeFile` / `MIA_STORE_FILE`
+- `storePassword` / `MIA_STORE_PASSWORD`
+- `keyAlias` / `MIA_KEY_ALIAS`
+- `keyPassword` / `MIA_KEY_PASSWORD`
 
 ---
 
 ## Dokumentasi Terkait
 
-- [docs/API_NOTES.md](docs/API_NOTES.md) — Temuan skema JSON asli dari server `mia.its.ac.id`, penanganan status HTTP, dan catatan *partial sync*.
-- [docs/superpowers/specs/2026-12-31-myits-academics-android-design.md](docs/superpowers/specs/2026-12-31-myits-academics-android-design.md) — Dokumen desain arsitektur v1 dan cakupan Fase 6 (*self-presensi*).
-- [docs/superpowers/plans/2026-12-31-myits-academics-android.md](docs/superpowers/plans/2026-12-31-myits-academics-android.md) — Rencana implementasi bertahap v1 (Fase 1–5).
+- [docs/API_NOTES.md](docs/API_NOTES.md) — Referensi endpoint `GET` yang digunakan, catatan skema respons `mia.its.ac.id`, dan strategi *partial sync*.
+- [docs/SECURITY.md](docs/SECURITY.md) — Model ancaman, kontrol keamanan yang diterapkan, batasan yang diketahui, dan cara melaporkan kerentanan.
 
 ---
 
-## Roadmap Berikutnya
+## Rencana Pengembangan
 
-- **Kesiapan Rilis Publik:** Aktifkan R8 (`isMinifyEnabled = true`), lengkapi `app/proguard-rules.pro` (Kotlinx Serialization, Retrofit, OkHttp, Tink, Room), dan konfigurasi *release signing*.
-- **Pengujian UI Otomatis:** Tambahkan instrumented tests di `app/src/androidTest`.
-- **Fase 6 (Self-Presensi):** *Live spike* untuk memverifikasi metode HTTP, payload (kode presensi/GPS), dan header `X-CSRF-TOKEN` pada `/api/presensi/tm/{id}/mahasiswa/self`.
+- **Pengujian UI Otomatis:** Menambahkan instrumented Compose UI tests di `app/src/androidTest`.
+- **Self-Presensi (Read/Write):** Integrasi endpoint `/api/presensi/tm/{id}/mahasiswa/self` setelah kontrak HTTP, payload, dan penanganan `X-CSRF-TOKEN` diverifikasi.
