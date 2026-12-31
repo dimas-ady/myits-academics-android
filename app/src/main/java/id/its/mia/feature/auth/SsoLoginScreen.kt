@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import id.its.mia.core.designsystem.AmbientBackdrop
 import id.its.mia.core.designsystem.AppDisclaimerCard
 import id.its.mia.core.designsystem.AppDisclaimerDialog
 import id.its.mia.core.designsystem.HeroGradientCard
@@ -86,14 +87,19 @@ fun SsoLoginScreen(
         if (uiState.isSuccess) onLoginSuccess()
     }
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
-            TopAppBar(
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                ),
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (!showWebView) {
+            AmbientBackdrop()
+        }
+        Scaffold(
+            containerColor = if (showWebView) MaterialTheme.colorScheme.background else Color.Transparent,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            topBar = {
+                TopAppBar(
+                    windowInsets = WindowInsets(0, 0, 0, 0),
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = if (showWebView) MaterialTheme.colorScheme.background else Color.Transparent,
+                    ),
                 title = {
                     Text(
                         text = if (showWebView) "Masuk myITS SSO" else "myITS Academics",
@@ -260,6 +266,7 @@ fun SsoLoginScreen(
                 }
             }
         }
+    }
     }
 
     if (showDisclaimerDialog) {
