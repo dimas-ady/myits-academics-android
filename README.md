@@ -26,7 +26,7 @@ Aplikasi pendamping akademik Android native (**Kotlin + Jetpack Compose + Materi
     - Pratinjau lokasi **OpenStreetMap** (saat koordinat tersedia) dengan tombol **Buka Peta** ke aplikasi peta eksternal.
     - Informasi pencatat presensi (`pencatat`, perangkat, IP, dan pihak yang menyetujui bila tersedia).
 - **Profil, Biodata PDDIKTI, Riwayat Cuti & Pengaturan**
-  - Informasi akademik lengkap (program studi, fakultas, dosen wali, jalur masuk, sisa masa studi, beasiswa).
+  - Informasi akademik lengkap (program studi, fakultas, dosen wali, jalur masuk, sisa masa studi).
   - Biodata PDDIKTI dengan **NIK disamarkan secara default** dan tombol intip sementara.
   - Riwayat cuti akademik terpaginasi.
   - Pengaturan:
@@ -130,3 +130,9 @@ Release build otomatis menandatangani APK apabila tersedia berkas `keystore.prop
 
 - **Pengujian UI Otomatis:** Menambahkan instrumented Compose UI tests di `app/src/androidTest`.
 - **Self-Presensi (Read/Write):** Integrasi endpoint `/api/presensi/tm/{id}/mahasiswa/self` setelah kontrak HTTP, payload, dan penanganan `X-CSRF-TOKEN` diverifikasi.
+
+---
+
+## Lisensi
+
+Proyek ini dirilis di bawah lisensi **GNU General Public License v3.0 (GPL-3.0)**. Lihat berkas [LICENSE](LICENSE) untuk detail lengkap.

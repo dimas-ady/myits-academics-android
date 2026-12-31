@@ -341,9 +341,9 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Source Code", style = MaterialTheme.typography.bodyLarge)
+                                Text("Source Code · ${AppLinks.LICENSE_LABEL}", style = MaterialTheme.typography.bodyLarge)
                                 Text(
-                                    AppLinks.SOURCE_CODE_URL,
+                                    AppLinks.SOURCE_CODE_SHORT,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary,
                                 )
