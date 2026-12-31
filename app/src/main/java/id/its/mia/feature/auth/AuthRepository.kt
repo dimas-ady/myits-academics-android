@@ -1,6 +1,11 @@
 package id.its.mia.feature.auth
 
+import android.content.Context
+import androidx.core.app.NotificationManagerCompat
+import dagger.hilt.android.qualifiers.ApplicationContext
 import id.its.mia.core.database.LocalDataCleaner
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import id.its.mia.core.database.dao.ProfileDao
 import id.its.mia.core.database.entity.StudentProfileEntity
 import id.its.mia.core.network.CookieStorage
@@ -27,10 +32,16 @@ interface DatabaseWiper {
 
 @Singleton
 class RoomDatabaseWiper @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val localDataCleaner: LocalDataCleaner,
 ) : DatabaseWiper {
     override suspend fun clearAll() {
         localDataCleaner.clearAll()
+        // Hapus jejak lokal lain: notifikasi tampil, cache gambar (tile peta presensi), cache HTTP.
+        runCatching { NotificationManagerCompat.from(context).cancelAll() }
+        withContext(Dispatchers.IO) {
+            runCatching { context.cacheDir.listFiles()?.forEach { it.deleteRecursively() } }
+        }
     }
 }
 
@@ -50,9 +61,9 @@ class AuthRepository @Inject constructor(
     private val workCanceller: WorkCanceller,
 ) {
     suspend fun completeWebViewLogin(rawCookiesByDomain: Map<String, String>): AuthResult {
-        val parsed = rawCookiesByDomain.flatMap { (domain, header) ->
-            parseCookieHeader(domain, header)
-        }
+        val parsed = rawCookiesByDomain
+            .filterKeys { it.lowercase() in TRUSTED_COOKIE_DOMAINS }
+            .flatMap { (domain, header) -> parseCookieHeader(domain, header) }
         val hasSession = parsed.any { it.name == EncryptedCookieStore.SESSION_COOKIE_NAME && it.value.isNotBlank() }
         if (!hasSession) {
             webViewBridge.clearAllCookies()
@@ -161,8 +172,10 @@ class AuthRepository @Inject constructor(
                     value = value,
                     domain = domain.lowercase(),
                     path = "/",
+                    expiresAt = System.currentTimeMillis() + EncryptedCookieStore.MAX_LOCAL_COOKIE_TTL_MS,
                     secure = true,
                     httpOnly = name == EncryptedCookieStore.SESSION_COOKIE_NAME,
+                    hostOnly = true,
                 )
             }
     }
@@ -171,5 +184,6 @@ class AuthRepository @Inject constructor(
         const val STUDENT_ROLE = "mhs"
         const val MIA_ORIGIN = "https://mia.its.ac.id"
         const val SSO_ORIGIN = "https://my.its.ac.id"
+        private val TRUSTED_COOKIE_DOMAINS = setOf("mia.its.ac.id", "my.its.ac.id")
     }
 }

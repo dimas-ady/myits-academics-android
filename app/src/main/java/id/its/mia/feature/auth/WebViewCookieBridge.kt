@@ -1,6 +1,7 @@
 package id.its.mia.feature.auth
 
 import android.webkit.CookieManager
+import android.webkit.WebStorage
 import id.its.mia.core.network.StoredCookie
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -23,6 +24,7 @@ class AndroidWebViewCookieBridge @Inject constructor() : WebViewCookieBridge {
         cookies.forEach { cookie ->
             val domain = cookie.domain.trimStart('.')
             val url = "https://$domain"
+            if (domain !in setOf("mia.its.ac.id", "my.its.ac.id")) return@forEach
             val header = buildString {
                 append("${cookie.name}=${cookie.value}")
                 append("; Path=${cookie.path}")
@@ -39,5 +41,7 @@ class AndroidWebViewCookieBridge @Inject constructor() : WebViewCookieBridge {
         val manager = CookieManager.getInstance()
         manager.removeAllCookies(null)
         manager.flush()
+        // Hapus localStorage/IndexedDB sisa sesi SSO.
+        WebStorage.getInstance().deleteAllData()
     }
 }

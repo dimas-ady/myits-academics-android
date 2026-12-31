@@ -48,11 +48,19 @@ fun ForegroundSilentRefreshHost(
             WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
+                settings.javaScriptCanOpenWindowsAutomatically = false
+                settings.allowFileAccess = false
+                settings.allowContentAccess = false
                 webViewClient = object : WebViewClient() {
+                    override fun shouldOverrideUrlLoading(
+                        view: WebView?,
+                        request: android.webkit.WebResourceRequest?,
+                    ): Boolean = !WebViewSecurity.isTrustedUrl(request?.url?.toString())
+
                     override fun onPageFinished(view: WebView?, url: String?) {
                         super.onPageFinished(view, url)
                         if (completed || url == null) return
-                        if (url.startsWith(AuthRepository.MIA_ORIGIN)) {
+                        if (WebViewSecurity.isMiaUrl(url)) {
                             val miaCookies = CookieManager.getInstance()
                                 .getCookie(AuthRepository.MIA_ORIGIN)
                                 .orEmpty()
@@ -71,7 +79,7 @@ fun ForegroundSilentRefreshHost(
                                     onRefreshFinished(result is AuthResult.Success)
                                 }
                             }
-                        } else if (url.startsWith(AuthRepository.SSO_ORIGIN) && url.contains("signin")) {
+                        } else if (WebViewSecurity.isSsoUrl(url) && url.contains("signin")) {
                             completed = true
                             authRepository.clearWebViewCookies()
                             onRefreshFinished(false)

@@ -185,16 +185,19 @@ private fun SsoWebView(
                 onWebViewCreated(this)
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
+                settings.javaScriptCanOpenWindowsAutomatically = false
+                settings.allowFileAccess = false
+                settings.allowContentAccess = false
                 CookieManager.getInstance().setAcceptCookie(true)
                 webViewClient = object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(
                         view: WebView?,
                         request: WebResourceRequest?,
-                    ): Boolean = false
+                    ): Boolean = !WebViewSecurity.isTrustedUrl(request?.url?.toString())
 
                     override fun onPageFinished(view: WebView?, url: String?) {
                         super.onPageFinished(view, url)
-                        if (url != null && url.startsWith(AuthRepository.MIA_ORIGIN)) {
+                        if (WebViewSecurity.isMiaUrl(url)) {
                             val manager = CookieManager.getInstance()
                             val miaCookies = manager.getCookie(AuthRepository.MIA_ORIGIN).orEmpty()
                             if (miaCookies.contains("${EncryptedCookieStore.SESSION_COOKIE_NAME}=")) {

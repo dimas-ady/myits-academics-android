@@ -45,7 +45,7 @@ data class StoredCookie(
             value = cookie.value,
             domain = cookie.domain,
             path = cookie.path,
-            expiresAt = cookie.expiresAt,
+            expiresAt = minOf(cookie.expiresAt, System.currentTimeMillis() + EncryptedCookieStore.MAX_LOCAL_COOKIE_TTL_MS),
             secure = cookie.secure,
             httpOnly = cookie.httpOnly,
             hostOnly = cookie.hostOnly,
@@ -166,6 +166,8 @@ class EncryptedCookieStore @Inject constructor(
         host == domain || host.endsWith(".$domain")
 
     companion object {
+        /** Batas masa hidup cookie di sisi klien (30 hari), terlepas dari atribut server. */
+        const val MAX_LOCAL_COOKIE_TTL_MS = 30L * 24 * 60 * 60 * 1000
         const val SESSION_COOKIE_NAME = "myits_academics_session"
         const val CSRF_COOKIE_NAME = "CSRF-TOKEN"
         private const val KEYSET_NAME = "mia_cookie_keyset"
