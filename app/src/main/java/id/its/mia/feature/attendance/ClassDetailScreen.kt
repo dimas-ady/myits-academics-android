@@ -201,18 +201,14 @@ private fun SummaryRingCard(summary: AttendanceSummary) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Ringkasan Kehadiran",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = onHero.copy(alpha = 0.85f),
-                    )
-                    Text(
-                        text = summary.hadirPercentage?.let { String.format(Locale.US, "%.1f%%", it) } ?: "—",
-                        style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.Black,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
                         color = onHero,
                     )
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Berdasarkan ${summary.recordedTotal} pertemuan tercatat",
-                        style = MaterialTheme.typography.bodySmall,
+                        text = "${summary.recordedTotal} pertemuan tercatat",
+                        style = MaterialTheme.typography.bodyMedium,
                         color = onHero.copy(alpha = 0.85f),
                     )
                 }
