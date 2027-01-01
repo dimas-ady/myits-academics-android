@@ -6,10 +6,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import id.its.mia.core.database.entity.StudentProfileEntity
 import id.its.mia.core.network.SessionCoordinator
 import id.its.mia.core.network.SessionState
+import id.its.mia.core.preferences.UserPreferencesRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
@@ -27,11 +29,13 @@ data class HomeUiState(
     val isOffline: Boolean = false,
     val isSessionExpired: Boolean = false,
     val showWeekly: Boolean = false,
+    val hideIpk: Boolean = false,
 )
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val homeRepository: HomeRepository,
+    private val preferencesRepository: UserPreferencesRepository,
     sessionCoordinator: SessionCoordinator,
 ) : ViewModel() {
 
@@ -39,13 +43,20 @@ class HomeViewModel @Inject constructor(
     private val isOffline = MutableStateFlow(false)
     private val showWeekly = MutableStateFlow(false)
 
-    val uiState: StateFlow<HomeUiState> = combine(
-        homeRepository.observeHomeData(),
-        sessionCoordinator.sessionState,
+    private val flagsFlow = combine(
         isRefreshing,
         isOffline,
         showWeekly,
-    ) { cached, sessionState, refreshing, offline, weekly ->
+        preferencesRepository.preferencesFlow.map { it.hideIpk },
+    ) { refreshing, offline, weekly, hideIpk ->
+        HomeFlags(refreshing, offline, weekly, hideIpk)
+    }
+
+    val uiState: StateFlow<HomeUiState> = combine(
+        homeRepository.observeHomeData(),
+        sessionCoordinator.sessionState,
+        flagsFlow,
+    ) { cached, sessionState, flags ->
         val today = LocalDate.now()
         val weeklyMap = ScheduleMapper.mapAndSortByDay(cached.classes)
         val periodStatus = ScheduleMapper.evaluateLecturePeriod(
@@ -60,10 +71,11 @@ class HomeViewModel @Inject constructor(
             isInLecturePeriod = periodStatus.isInSession,
             lecturePeriodNote = periodStatus.reason,
             lastSyncedAt = cached.lastSyncedAt,
-            isRefreshing = refreshing,
-            isOffline = offline,
+            isRefreshing = flags.isRefreshing,
+            isOffline = flags.isOffline,
             isSessionExpired = sessionState == SessionState.EXPIRED,
-            showWeekly = weekly,
+            showWeekly = flags.showWeekly,
+            hideIpk = flags.hideIpk,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -88,4 +100,17 @@ class HomeViewModel @Inject constructor(
     fun toggleWeeklySchedule() {
         showWeekly.value = !showWeekly.value
     }
+
+    fun toggleHideIpk() {
+        viewModelScope.launch {
+            preferencesRepository.setHideIpk(!uiState.value.hideIpk)
+        }
+    }
 }
+
+private data class HomeFlags(
+    val isRefreshing: Boolean,
+    val isOffline: Boolean,
+    val showWeekly: Boolean,
+    val hideIpk: Boolean,
+)

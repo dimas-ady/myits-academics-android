@@ -139,7 +139,7 @@ fun SsoLoginScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 24.dp, vertical = 28.dp),
+                                .padding(horizontal = 24.dp, vertical = 22.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Box(
@@ -174,7 +174,7 @@ fun SsoLoginScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
 
                     Surface(
                         shape = CircleShape,
@@ -198,7 +198,7 @@ fun SsoLoginScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
 
                     uiState.errorMessage?.let { error ->
                         Surface(

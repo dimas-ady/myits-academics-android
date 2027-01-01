@@ -108,9 +108,10 @@ fun AppDisclaimerCard(
             ) {
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(8.dp))
                         .clickable { AppLinks.openSourceCode(context) }
-                        .padding(vertical = 6.dp, horizontal = 2.dp),
+                        .padding(horizontal = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -202,9 +203,9 @@ fun AppDisclaimerDialog(
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp),
-                        color = Color(0xFF9A2C2C),
+                        color = ItsAlertRed,
                         contentColor = Color.White,
-                        border = BorderStroke(1.dp, Color(0xFF7A1F1F)),
+                        border = BorderStroke(1.dp, ItsAlertRedBorder),
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),

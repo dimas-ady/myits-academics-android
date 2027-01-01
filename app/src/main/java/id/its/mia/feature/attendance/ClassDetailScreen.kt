@@ -9,7 +9,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +52,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -61,7 +62,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.its.mia.core.database.entity.ClassMeetingEntity
 import id.its.mia.core.designsystem.ExpressiveSectionHeader
+import id.its.mia.core.designsystem.ExpressiveShimmerCard
 import id.its.mia.core.designsystem.HeroGradientCard
+import id.its.mia.core.designsystem.OfflineStatusChip
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -114,6 +117,12 @@ fun ClassDetailScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
+                if (state.isOffline) {
+                    item {
+                        OfflineStatusChip(lastSyncedLabel = "data cache")
+                    }
+                }
+
                 item {
                     SummaryRingCard(summary = state.summary)
                 }
@@ -128,11 +137,16 @@ fun ClassDetailScreen(
                     ExpressiveSectionHeader(title = "Riwayat Tatap Muka")
                 }
 
-                if (state.meetings.isEmpty()) {
+                if (state.meetings.isEmpty() && state.isRefreshing) {
+                    items(3) {
+                        ExpressiveShimmerCard(height = 96.dp)
+                    }
+                } else if (state.meetings.isEmpty()) {
                     item {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.large,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                         ) {
                             Text(
@@ -170,8 +184,12 @@ private fun SummaryRingCard(summary: AttendanceSummary) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(18.dp),
             ) {
+                val pctText = summary.hadirPercentage?.let { String.format(Locale.US, "%.0f%%", it) } ?: "—"
+                val ringDescription = "Kehadiran $pctText dari ${summary.recordedTotal} pertemuan tercatat"
                 Box(
-                    modifier = Modifier.size(104.dp),
+                    modifier = Modifier
+                        .size(104.dp)
+                        .semantics { contentDescription = ringDescription },
                     contentAlignment = Alignment.Center,
                 ) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
@@ -289,10 +307,10 @@ private fun MeetingItemCard(meeting: ClassMeetingEntity) {
     }
 
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { expanded = !expanded },
+        onClick = { expanded = !expanded },
+        modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),

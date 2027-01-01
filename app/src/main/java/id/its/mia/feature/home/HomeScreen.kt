@@ -4,8 +4,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +30,8 @@ import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.MeetingRoom
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -151,6 +153,8 @@ fun HomeScreen(
                         HeroAcademicCard(
                             profile = state.profile,
                             isInLecturePeriod = state.isInLecturePeriod,
+                            hideIpk = state.hideIpk,
+                            onToggleHideIpk = viewModel::toggleHideIpk,
                         )
                     }
                 }
@@ -176,7 +180,7 @@ fun HomeScreen(
                         QuickStatTile(
                             icon = Icons.Rounded.School,
                             label = "Kelas Aktif",
-                            value = "$activeCourseCount Matkul",
+                            value = "$activeCourseCount Mata Kuliah",
                             iconBg = MaterialTheme.colorScheme.primaryContainer,
                             iconTint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.weight(1f),
@@ -272,6 +276,8 @@ fun HomeScreen(
 private fun HeroAcademicCard(
     profile: StudentProfileEntity?,
     isInLecturePeriod: Boolean,
+    hideIpk: Boolean = false,
+    onToggleHideIpk: () -> Unit = {},
 ) {
     val onHero = androidx.compose.ui.graphics.Color.White
     HeroGradientCard {
@@ -323,11 +329,33 @@ private fun HeroAcademicCard(
                 }
             }
             Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = profile?.ipk?.let { String.format(Locale.US, "%.2f", it) } ?: "—",
-                style = MaterialTheme.typography.displayLarge,
-                color = onHero,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                AnimatedContent(
+                    targetState = hideIpk,
+                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    label = "ipkVisibility",
+                ) { hidden ->
+                    Text(
+                        text = if (hidden) "••••" else (profile?.ipk?.let { String.format(Locale.US, "%.2f", it) } ?: "—"),
+                        style = MaterialTheme.typography.displayLarge,
+                        color = onHero,
+                    )
+                }
+                IconButton(
+                    onClick = onToggleHideIpk,
+                    modifier = Modifier.size(48.dp),
+                ) {
+                    Icon(
+                        imageVector = if (hideIpk) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
+                        contentDescription = if (hideIpk) "Tampilkan IPK" else "Sembunyikan IPK",
+                        tint = onHero.copy(alpha = 0.85f),
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+            }
             Spacer(modifier = Modifier.height(18.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -390,7 +418,7 @@ private fun QuickStatTile(
         modifier = modifier,
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
@@ -429,10 +457,10 @@ private fun ScheduleSlotCard(
     onClick: () -> Unit,
 ) {
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),

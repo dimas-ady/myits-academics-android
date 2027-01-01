@@ -71,8 +71,9 @@ fun MiaNavHost(
                     contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
                 ) {
                     MiaTopLevelDestinations.forEach { dest ->
+                        val isSelected = currentRoute == dest.route
                         NavigationBarItem(
-                            selected = currentRoute == dest.route,
+                            selected = isSelected,
                             onClick = {
                                 navController.navigate(dest.route) {
                                     popUpTo(MiaRoutes.HOME) {
@@ -82,7 +83,12 @@ fun MiaNavHost(
                                     restoreState = true
                                 }
                             },
-                            icon = { Icon(dest.icon, contentDescription = dest.label) },
+                            icon = {
+                                Icon(
+                                    imageVector = if (isSelected) dest.selectedIcon else dest.icon,
+                                    contentDescription = dest.label,
+                                )
+                            },
                             label = { Text(dest.label) },
                         )
                     }

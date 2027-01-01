@@ -7,10 +7,12 @@ import id.its.mia.core.database.entity.TahapKuliahEntity
 import id.its.mia.core.database.entity.TranscriptCourseEntity
 import id.its.mia.core.network.SessionCoordinator
 import id.its.mia.core.network.SessionState
+import id.its.mia.core.preferences.UserPreferencesRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -29,11 +31,13 @@ data class TranscriptUiState(
     val isOffline: Boolean = false,
     val isSessionExpired: Boolean = false,
     val lastSyncedAt: Long? = null,
+    val hideIpk: Boolean = false,
 )
 
 @HiltViewModel
 class TranscriptViewModel @Inject constructor(
     private val repository: TranscriptRepository,
+    private val preferencesRepository: UserPreferencesRepository,
     sessionCoordinator: SessionCoordinator,
 ) : ViewModel() {
 
@@ -42,7 +46,11 @@ class TranscriptViewModel @Inject constructor(
     private val isRefreshing = MutableStateFlow(false)
     private val isOffline = MutableStateFlow(false)
 
-    private val filterFlow = combine(searchQuery, selectedSemesterId) { q, s -> q to s }
+    private val filterFlow = combine(
+        searchQuery,
+        selectedSemesterId,
+        preferencesRepository.preferencesFlow.map { it.hideIpk },
+    ) { q, s, hideIpk -> Triple(q, s, hideIpk) }
 
     val uiState: StateFlow<TranscriptUiState> = combine(
         repository.observeTranscript(),
@@ -50,7 +58,7 @@ class TranscriptViewModel @Inject constructor(
         sessionCoordinator.sessionState,
         isRefreshing,
         isOffline,
-    ) { cached, (query, smtFilter), sessionState, refreshing, offline ->
+    ) { cached, (query, smtFilter, hideIpk), sessionState, refreshing, offline ->
         val ipsList = TranscriptCalculator.calculateSemesterIps(cached.courses, cached.semesters)
         val semMap = cached.semesters.associateBy({ it.id }, { it.nama })
         val availableSems = cached.courses
@@ -81,6 +89,7 @@ class TranscriptViewModel @Inject constructor(
             isOffline = offline,
             isSessionExpired = sessionState == SessionState.EXPIRED,
             lastSyncedAt = cached.lastSyncedAt,
+            hideIpk = hideIpk,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -112,5 +121,11 @@ class TranscriptViewModel @Inject constructor(
 
     fun clearNewBadges() {
         viewModelScope.launch { repository.clearNewBadges() }
+    }
+
+    fun toggleHideIpk() {
+        viewModelScope.launch {
+            preferencesRepository.setHideIpk(!uiState.value.hideIpk)
+        }
     }
 }

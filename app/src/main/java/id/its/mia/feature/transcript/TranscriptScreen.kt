@@ -1,6 +1,8 @@
 package id.its.mia.feature.transcript
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,19 +14,28 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoGraph
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -50,6 +61,8 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -117,11 +130,33 @@ fun TranscriptScreen(
                                 color = onHero.copy(alpha = 0.88f),
                             )
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = state.ipk?.let { String.format(Locale.US, "%.2f", it) } ?: "—",
-                                style = MaterialTheme.typography.displayLarge,
-                                color = onHero,
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                AnimatedContent(
+                                    targetState = state.hideIpk,
+                                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                                    label = "transcriptIpkVisibility",
+                                ) { hidden ->
+                                    Text(
+                                        text = if (hidden) "••••" else (state.ipk?.let { String.format(Locale.US, "%.2f", it) } ?: "—"),
+                                        style = MaterialTheme.typography.displayLarge,
+                                        color = onHero,
+                                    )
+                                }
+                                IconButton(
+                                    onClick = viewModel::toggleHideIpk,
+                                    modifier = Modifier.size(48.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = if (state.hideIpk) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
+                                        contentDescription = if (state.hideIpk) "Tampilkan IPK" else "Sembunyikan IPK",
+                                        tint = onHero.copy(alpha = 0.85f),
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                }
+                            }
                             val sksLulus = state.sksLulus ?: 0
                             val sksTempuh = (state.sksTempuh ?: 0).coerceAtLeast(1)
                             val progress = (sksLulus.toFloat() / sksTempuh.toFloat()).coerceIn(0f, 1f)
@@ -156,13 +191,18 @@ fun TranscriptScreen(
                                 Spacer(modifier = Modifier.height(14.dp))
                                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     items(state.tahapKuliah, key = { it.idTahapKuliah }) { tahap ->
+                                        val ipText = if (state.hideIpk) {
+                                            "••••"
+                                        } else {
+                                            tahap.ip?.let { String.format(Locale.US, "%.2f", it) } ?: "—"
+                                        }
                                         Surface(
                                             shape = CircleShape,
                                             color = onHero.copy(alpha = 0.16f),
                                             contentColor = onHero,
                                         ) {
                                             Text(
-                                                text = "${tahap.nama}: ${tahap.ip?.let { String.format(Locale.US, "%.2f", it) } ?: "—"} · ${tahap.totalSks ?: 0} SKS",
+                                                text = "${tahap.nama}: $ipText · ${tahap.totalSks ?: 0} SKS",
                                                 style = MaterialTheme.typography.labelMedium,
                                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                                             )
@@ -224,17 +264,46 @@ fun TranscriptScreen(
 
                 if (state.filteredCourses.isEmpty()) {
                     item {
+                        val hasActiveFilter = state.searchQuery.isNotBlank() || state.selectedSemesterId != null
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.large,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                         ) {
-                            Text(
-                                text = "Belum ada mata kuliah yang cocok.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(20.dp),
-                            )
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(20.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = if (hasActiveFilter) {
+                                        "Tidak ada mata kuliah yang cocok dengan filter."
+                                    } else {
+                                        "Belum ada data mata kuliah."
+                                    },
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                if (hasActiveFilter) {
+                                    TextButton(
+                                        onClick = {
+                                            viewModel.onSearchQueryChange("")
+                                            if (state.selectedSemesterId != null) {
+                                                viewModel.onSelectSemester(state.selectedSemesterId)
+                                            }
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
+                                    ) {
+                                        Text(
+                                            text = "Reset filter & pencarian",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 } else {
@@ -284,92 +353,115 @@ private fun IpsTrendCard(estimates: List<SemesterIpsEstimate>) {
                 )
             }
             Spacer(modifier = Modifier.height(16.dp))
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(132.dp),
-            ) {
-                val width = size.width
-                val height = size.height
-                val minY = 2.0f
-                val maxY = 4.0f
-                val paddingH = 22f
-                val paddingV = 14f
-                val usableW = (width - paddingH * 2).coerceAtLeast(1f)
-                val usableH = (height - paddingV * 2).coerceAtLeast(1f)
-
-                val dashEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f))
-                listOf(2.0f, 3.0f, 4.0f).forEach { ref ->
-                    val y = paddingV + usableH * (1f - (ref - minY) / (maxY - minY))
-                    drawLine(
-                        color = guideColor,
-                        start = Offset(paddingH, y),
-                        end = Offset(width - paddingH, y),
-                        strokeWidth = 2f,
-                        pathEffect = dashEffect,
-                    )
-                }
-
-                val stepX = if (estimates.size > 1) usableW / (estimates.size - 1) else 0f
-                val points = estimates.mapIndexed { idx, item ->
-                    val x = if (estimates.size > 1) paddingH + idx * stepX else width / 2f
-                    val clamped = item.ips.toFloat().coerceIn(minY, maxY)
-                    val y = paddingV + usableH * (1f - (clamped - minY) / (maxY - minY))
-                    Offset(x, y)
-                }
-
-                if (points.size > 1) {
-                    val linePath = Path().apply {
-                        moveTo(points.first().x, points.first().y)
-                        points.drop(1).forEach { lineTo(it.x, it.y) }
-                    }
-                    val fillPath = Path().apply {
-                        moveTo(points.first().x, height - paddingV)
-                        lineTo(points.first().x, points.first().y)
-                        points.drop(1).forEach { lineTo(it.x, it.y) }
-                        lineTo(points.last().x, height - paddingV)
-                        close()
-                    }
-                    drawPath(
-                        path = fillPath,
-                        brush = Brush.verticalGradient(
-                            colors = listOf(fillTop, fillBottom),
-                            startY = paddingV,
-                            endY = height - paddingV,
-                        ),
-                    )
-                    drawPath(
-                        path = linePath,
-                        color = lineColor,
-                        style = Stroke(width = 7f, cap = StrokeCap.Round, join = StrokeJoin.Round),
-                    )
-                }
-
-                points.forEach { p ->
-                    drawCircle(color = pointOuter, radius = 14f, center = p)
-                    drawCircle(color = pointInner, radius = 9f, center = p)
-                }
-            }
-            Spacer(modifier = Modifier.height(10.dp))
-            if (estimates.size <= 4) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    estimates.forEach { item ->
-                        IpsLabelItem(item)
+                val summaryText = buildString {
+                    append("Grafik tren estimasi IPS untuk ${estimates.size} semester. ")
+                    val first = estimates.first()
+                    val last = estimates.last()
+                    append("Awal ${first.idSmt}: ${String.format(Locale.US, "%.2f", first.ips)}. ")
+                    if (estimates.size > 1) {
+                        append("Terakhir ${last.idSmt}: ${String.format(Locale.US, "%.2f", last.ips)}.")
                     }
                 }
-            } else {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    items(estimates, key = { it.idSmt }) { item ->
-                        IpsLabelItem(item)
+                val isScrollable = estimates.size > 4
+                val scrollState = rememberScrollState()
+                val chartContent: @Composable (Modifier) -> Unit = { contentMod ->
+                    Column(modifier = contentMod) {
+                        Canvas(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(132.dp)
+                                .semantics { contentDescription = summaryText },
+                        ) {
+                            val width = size.width
+                            val height = size.height
+                            val minY = 2.0f
+                            val maxY = 4.0f
+                            val paddingH = 28f
+                            val paddingV = 14f
+                            val usableW = (width - paddingH * 2).coerceAtLeast(1f)
+                            val usableH = (height - paddingV * 2).coerceAtLeast(1f)
+
+                            val dashEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f))
+                            listOf(2.0f, 3.0f, 4.0f).forEach { ref ->
+                                val y = paddingV + usableH * (1f - (ref - minY) / (maxY - minY))
+                                drawLine(
+                                    color = guideColor,
+                                    start = Offset(paddingH, y),
+                                    end = Offset(width - paddingH, y),
+                                    strokeWidth = 2f,
+                                    pathEffect = dashEffect,
+                                )
+                            }
+
+                            val stepX = if (estimates.size > 1) usableW / (estimates.size - 1) else 0f
+                            val points = estimates.mapIndexed { idx, item ->
+                                val x = if (estimates.size > 1) paddingH + idx * stepX else width / 2f
+                                val clamped = item.ips.toFloat().coerceIn(minY, maxY)
+                                val y = paddingV + usableH * (1f - (clamped - minY) / (maxY - minY))
+                                Offset(x, y)
+                            }
+
+                            if (points.size > 1) {
+                                val linePath = Path().apply {
+                                    moveTo(points.first().x, points.first().y)
+                                    points.drop(1).forEach { lineTo(it.x, it.y) }
+                                }
+                                val fillPath = Path().apply {
+                                    moveTo(points.first().x, height - paddingV)
+                                    lineTo(points.first().x, points.first().y)
+                                    points.drop(1).forEach { lineTo(it.x, it.y) }
+                                    lineTo(points.last().x, height - paddingV)
+                                    close()
+                                }
+                                drawPath(
+                                    path = fillPath,
+                                    brush = Brush.verticalGradient(
+                                        colors = listOf(fillTop, fillBottom),
+                                        startY = paddingV,
+                                        endY = height - paddingV,
+                                    ),
+                                )
+                                drawPath(
+                                    path = linePath,
+                                    color = lineColor,
+                                    style = Stroke(width = 7f, cap = StrokeCap.Round, join = StrokeJoin.Round),
+                                )
+                            }
+
+                            points.forEach { p ->
+                                drawCircle(color = pointOuter, radius = 14f, center = p)
+                                drawCircle(color = pointInner, radius = 9f, center = p)
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = if (estimates.size == 1) {
+                                Arrangement.Center
+                            } else {
+                                Arrangement.SpaceBetween
+                            },
+                        ) {
+                            estimates.forEach { item ->
+                                IpsLabelItem(item)
+                            }
+                        }
                     }
+                }
+                if (isScrollable) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(scrollState),
+                    ) {
+                        chartContent(Modifier.width((estimates.size * 72).dp))
+                    }
+                } else {
+                    chartContent(Modifier.fillMaxWidth())
                 }
             }
         }
     }
-}
 
 @Composable
 private fun IpsLabelItem(item: SemesterIpsEstimate) {

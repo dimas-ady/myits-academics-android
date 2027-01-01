@@ -9,6 +9,10 @@ val ItsBlueSeed = Color(0xFF013880)
 val ItsCobaltDeep = Color(0xFF002459)
 val ItsCobaltMuted = Color(0xFF084290)
 
+// Unified high-contrast disclaimer alert tokens (consistent across light & dark mode).
+val ItsAlertRed = Color(0xFF9A2C2C)
+val ItsAlertRedBorder = Color(0xFF7A1F1F)
+
 val ItsLightColorScheme = lightColorScheme(
     primary = Color(0xFF013880),
     onPrimary = Color(0xFFFFFFFF),

@@ -35,11 +35,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.its.mia.core.database.entity.ActiveClassEntity
+import id.its.mia.core.designsystem.ExpressiveShimmerCard
 import id.its.mia.core.designsystem.HeroGradientCard
 import id.its.mia.core.designsystem.OfflineStatusChip
 import id.its.mia.core.designsystem.SessionExpiredBanner
@@ -135,11 +137,16 @@ fun AttendanceListScreen(
                     }
                 }
 
-                if (state.classes.isEmpty()) {
+                if (state.classes.isEmpty() && state.isRefreshing) {
+                    items(3) {
+                        ExpressiveShimmerCard(height = 84.dp)
+                    }
+                } else if (state.classes.isEmpty()) {
                     item {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.large,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                         ) {
                             Text(
@@ -180,6 +187,7 @@ private fun ActiveClassCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),

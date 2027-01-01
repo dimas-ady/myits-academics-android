@@ -1,6 +1,10 @@
 package id.its.mia.navigation
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Grade
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Grade
 import androidx.compose.material.icons.rounded.Home
@@ -39,11 +43,12 @@ data class TopLevelDestination(
     val route: String,
     val label: String,
     val icon: ImageVector,
+    val selectedIcon: ImageVector = icon,
 )
 
 val MiaTopLevelDestinations = listOf(
-    TopLevelDestination(MiaRoutes.HOME, "Beranda", Icons.Rounded.Home),
-    TopLevelDestination(MiaRoutes.TRANSCRIPT, "Nilai", Icons.Rounded.Grade),
-    TopLevelDestination(MiaRoutes.ATTENDANCE, "Presensi", Icons.Rounded.CalendarMonth),
-    TopLevelDestination(MiaRoutes.PROFILE, "Profil", Icons.Rounded.Person),
+    TopLevelDestination(MiaRoutes.HOME, "Beranda", Icons.Outlined.Home, Icons.Rounded.Home),
+    TopLevelDestination(MiaRoutes.TRANSCRIPT, "Nilai", Icons.Outlined.Grade, Icons.Rounded.Grade),
+    TopLevelDestination(MiaRoutes.ATTENDANCE, "Presensi", Icons.Outlined.CalendarMonth, Icons.Rounded.CalendarMonth),
+    TopLevelDestination(MiaRoutes.PROFILE, "Profil", Icons.Outlined.Person, Icons.Rounded.Person),
 )

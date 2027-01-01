@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -28,7 +29,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -116,6 +120,7 @@ fun AttendanceMapCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column {
+            var mapLoadFailed by remember(tile.tileUrl) { mutableStateOf(false) }
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -128,8 +133,38 @@ fun AttendanceMapCard(
                     model = imageRequest,
                     contentDescription = "Peta lokasi presensi $label",
                     contentScale = ContentScale.Crop,
+                    onError = { mapLoadFailed = true },
+                    onSuccess = { mapLoadFailed = false },
                     modifier = Modifier.fillMaxSize(),
                 )
+
+                if (mapLoadFailed) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Map,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(32.dp),
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "Peta tidak tersedia offline",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = "Ketuk Buka Peta untuk membuka di aplikasi peta",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                        )
+                    }
+                } else {
 
                 val boxW = constraints.maxWidth.toDouble()
                 val boxH = constraints.maxHeight.toDouble()
@@ -167,6 +202,7 @@ fun AttendanceMapCard(
                         tint = ItsBlueSeed,
                         modifier = Modifier.size(34.dp),
                     )
+                }
                 }
 
                 Surface(
