@@ -435,13 +435,18 @@ private fun TranscriptCourseCard(course: TranscriptCourseEntity) {
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
+                        val cleanLetter = course.nilaiHuruf?.trim()?.takeIf { it.isNotEmpty() && it != "-" && it != "_" }
                         Text(
-                            text = course.nilaiHuruf?.takeIf(String::isNotBlank) ?: "—",
+                            text = cleanLetter ?: "—",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.ExtraBold,
                         )
                         Text(
-                            text = course.nilaiAngka?.let { String.format(Locale.US, "%.1f", it) } ?: "—",
+                            text = if (cleanLetter != null) {
+                                course.nilaiAngka?.let { String.format(Locale.US, "%.1f", it) } ?: "—"
+                            } else {
+                                "—"
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             color = badgeFg.copy(alpha = 0.8f),
                         )

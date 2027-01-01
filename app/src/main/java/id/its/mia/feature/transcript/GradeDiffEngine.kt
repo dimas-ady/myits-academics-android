@@ -12,6 +12,8 @@ data class GradeChange(
 
 object GradeDiffEngine {
 
+    private val PLACEHOLDER_GRADES = setOf("-", "_")
+
     private fun key(course: TranscriptCourseEntity): String =
         "${course.idMk}|${course.idSmt}|${course.kodeMk}"
 
@@ -25,10 +27,10 @@ object GradeDiffEngine {
         val previousByKey = previous.associateBy(::key)
         return incoming.mapNotNull { next ->
             val nextGrade = next.nilaiHuruf?.trim().orEmpty()
-            if (nextGrade.isEmpty()) return@mapNotNull null
+            if (nextGrade.isEmpty() || nextGrade in PLACEHOLDER_GRADES) return@mapNotNull null
 
             val prev = previousByKey[key(next)]
-            val prevGrade = prev?.nilaiHuruf?.trim()?.takeIf { it.isNotEmpty() }
+            val prevGrade = prev?.nilaiHuruf?.trim()?.takeIf { it.isNotEmpty() && it !in PLACEHOLDER_GRADES }
             val gradeChanged = prev == null || prevGrade != nextGrade || prev.nilaiAngka != next.nilaiAngka
             if (gradeChanged) {
                 GradeChange(

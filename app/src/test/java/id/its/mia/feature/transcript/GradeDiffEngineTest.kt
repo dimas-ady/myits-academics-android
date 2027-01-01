@@ -38,6 +38,28 @@ class GradeDiffEngineTest {
         assertEquals("AB", added.newGrade)
     }
 
+    @Test
+    fun diff_ignoresPlaceholderDashAndAlertsWhenRealGradeArrives() {
+        val previous = listOf(
+            course(idMk = "MK1", idSmt = "20261", kodeMk = "EF1", huruf = "-", angka = 0.0),
+        )
+        val stillUngraded = listOf(
+            course(idMk = "MK1", idSmt = "20261", kodeMk = "EF1", huruf = "-", angka = 0.0),
+            course(idMk = "MK2", idSmt = "20261", kodeMk = "EF2", huruf = "-", angka = 0.0),
+        )
+        assertTrue(GradeDiffEngine.diff(previous, stillUngraded).isEmpty())
+
+        val graded = listOf(
+            course(idMk = "MK1", idSmt = "20261", kodeMk = "EF1", huruf = "AB", angka = 3.5),
+            course(idMk = "MK2", idSmt = "20261", kodeMk = "EF2", huruf = "-", angka = 0.0),
+        )
+        val changes = GradeDiffEngine.diff(previous, graded)
+        assertEquals(1, changes.size)
+        assertEquals("MK1", changes[0].idMk)
+        assertEquals(null, changes[0].oldGrade)
+        assertEquals("AB", changes[0].newGrade)
+    }
+
     private fun course(
         idMk: String,
         idSmt: String,

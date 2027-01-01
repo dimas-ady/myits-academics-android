@@ -28,6 +28,9 @@ interface MiaApiService {
     @GET("api/frs/mahasiswa/me/biodata-kementerian")
     suspend fun getBiodataKementerian(): ApiEnvelope<BiodataDto>
 
+    @GET("api/penilaian/transkrip/daftar-nilai")
+    suspend fun getDaftarNilai(): ApiEnvelope<TranscriptResponseDto>
+
     @GET("api/penilaian/transkrip/transkrip-matkul")
     suspend fun getTranscriptMatkul(): ApiEnvelope<TranscriptResponseDto>
 

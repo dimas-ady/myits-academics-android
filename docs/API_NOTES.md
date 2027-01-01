@@ -26,7 +26,7 @@ Setiap permintaan `GET` dikirim langsung dari OkHttp dengan:
 | 2 | `GET /api/periode-akademik/semester` | Beranda, Transkrip | Menyediakan `tanggal_mulai`, `tanggal_selesai`, dan `is_aktif` untuk filter masa perkuliahan |
 | 3 | `GET /api/frs/mahasiswa/me/informasi-terbaru` | Beranda | `ipk`, `sks_tempuh`, `sks_lulus`, `status`, `nama_dosen_wali` |
 | 4 | `GET /api/frs/mahasiswa/me/biodata-kementerian` | Profil → Biodata | NIK disamarkan secara default di UI |
-| 5 | `GET /api/penilaian/transkrip/transkrip-matkul` | Nilai & Worker | `nilai_angka` dan `sxn` dapat berupa `Int` atau `Double` campuran |
+| 5 | `GET /api/penilaian/transkrip/daftar-nilai` | Nilai & Worker | Sumber utama daftar nilai termasuk nilai baru semester berjalan sebelum masuk transkrip resmi (fallback: `transkrip-matkul`) |
 | 6 | `GET /api/presensi/dashboard` | Beranda, Presensi | `minggu_ke == 0` menandakan di luar masa perkuliahan / libur |
 | 7 | `GET /api/presensi/{id_kelas}` | Detail Kelas | `dosen_pengajar` berupa `List<String>` |
 | 8 | `GET /api/presensi/{id_kelas}/tm` | Riwayat Pertemuan | `status` adalah status sesi (`"selesai"`), bukan kehadiran mahasiswa |

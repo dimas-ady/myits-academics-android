@@ -57,7 +57,11 @@ class TranscriptRepository @Inject constructor(
 
     override suspend fun syncAndDiff(): Result<List<GradeChange>> = runCatching {
         val previous = transcriptDao.getAllCoursesOnce()
-        val response = apiService.getTranscriptMatkul().data
+        // Gunakan daftar-nilai sebagai sumber utama agar nilai semester berjalan yang baru
+        // diinput (sebelum masuk transkrip resmi) langsung terlihat dan memicu notifikasi.
+        val response = runCatching { apiService.getDaftarNilai().data }
+            .getOrNull()
+            ?: apiService.getTranscriptMatkul().data
             ?: return@runCatching emptyList()
 
         val now = System.currentTimeMillis()

@@ -90,6 +90,7 @@ private class HomeFakeApiService : MiaApiService {
         data = StudyInfoDto(status = "Aktif", sksTempuh = 120, sksLulus = 120, ipk = 3.82, namaDosenWali = "Dr. Andi"),
     )
     override suspend fun getBiodataKementerian(): ApiEnvelope<BiodataDto> = error("unused")
+    override suspend fun getDaftarNilai(): ApiEnvelope<TranscriptResponseDto> = error("unused")
     override suspend fun getTranscriptMatkul(): ApiEnvelope<TranscriptResponseDto> = error("unused")
     override suspend fun getPresensiDashboard(): ApiEnvelope<PresensiDashboardDto> = ApiEnvelope(
         data = PresensiDashboardDto(

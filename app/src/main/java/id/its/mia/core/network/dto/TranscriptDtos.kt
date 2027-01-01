@@ -2,6 +2,10 @@ package id.its.mia.core.network.dto
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 
 @Serializable
 data class TranscriptResponseDto(
@@ -28,12 +32,16 @@ data class TranscriptCourseDto(
     @SerialName("nama_en") val namaEn: String? = null,
     val sks: Int = 0,
     @SerialName("nilai_huruf") val nilaiHuruf: String? = null,
-    @SerialName("nilai_angka") val nilaiAngka: Double? = null,
-    val sxn: Double? = null,
+    @SerialName("nilai_angka") val nilaiAngkaRaw: JsonElement? = null,
+    @SerialName("sxn") val sxnRaw: JsonElement? = null,
     @SerialName("id_smt") val idSmt: String = "",
     val semester: String? = null,
     @SerialName("id_tahap_kuliah") val idTahapKuliah: Int? = null,
-)
+) {
+    // Endpoint daftar-nilai mengirim string placeholder seperti "_" untuk MK yang belum dinilai.
+    val nilaiAngka: Double? get() = extractOptionalDouble(nilaiAngkaRaw)
+    val sxn: Double? get() = extractOptionalDouble(sxnRaw)
+}
 
 @Serializable
 data class TahapKuliahDto(
@@ -42,3 +50,11 @@ data class TahapKuliahDto(
     @SerialName("total_sks") val totalSks: Int = 0,
     val ip: Double? = null,
 )
+
+private fun extractOptionalDouble(element: JsonElement?): Double? {
+    val primitive = element as? JsonPrimitive ?: return null
+    primitive.doubleOrNull?.let { return it }
+    val text = primitive.contentOrNull?.trim().orEmpty()
+    if (text.isEmpty() || text == "-" || text == "_") return null
+    return text.toDoubleOrNull()
+}

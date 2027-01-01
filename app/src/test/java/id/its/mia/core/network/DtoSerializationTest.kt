@@ -175,4 +175,46 @@ class DtoSerializationTest {
         assertEquals("", envelope.links?.next)
         assertEquals(0, envelope.meta?.total)
     }
+
+    @Test
+    fun daftarNilai_parsesUnderscoreSxnPlaceholderSafely() {
+        val raw = """
+            {
+              "code": 200,
+              "data": {
+                "transkrip": [
+                  {
+                    "id_mk": "mk-1",
+                    "kode_mk": "EF234301",
+                    "nama": "Struktur Data",
+                    "sks": 3,
+                    "nilai_huruf": "-",
+                    "nilai_angka": 0,
+                    "sxn": "_",
+                    "id_smt": "20261",
+                    "semester": "Gasal 2026/2027"
+                  },
+                  {
+                    "id_mk": "mk-2",
+                    "kode_mk": "EF234302",
+                    "nama": "Basis Data",
+                    "sks": 4,
+                    "nilai_huruf": "A",
+                    "nilai_angka": 4,
+                    "sxn": 16,
+                    "id_smt": "20261",
+                    "semester": "Gasal 2026/2027"
+                  }
+                ]
+              }
+            }
+        """.trimIndent()
+
+        val courses = json.decodeFromString<ApiEnvelope<id.its.mia.core.network.dto.TranscriptResponseDto>>(raw).data!!.transkrip
+        assertEquals(2, courses.size)
+        assertEquals(null, courses[0].sxn)
+        assertEquals(0.0, courses[0].nilaiAngka)
+        assertEquals(16.0, courses[1].sxn)
+        assertEquals(4.0, courses[1].nilaiAngka)
+    }
 }

@@ -65,6 +65,7 @@ private class ProfileFakeApiService : MiaApiService {
     override suspend fun getSemesters(): ApiEnvelope<List<SemesterDto>> = error("unused")
     override suspend fun getLatestStudyInfo(): ApiEnvelope<StudyInfoDto> = error("unused")
     override suspend fun getBiodataKementerian(): ApiEnvelope<BiodataDto> = error("unused")
+    override suspend fun getDaftarNilai(): ApiEnvelope<TranscriptResponseDto> = error("unused")
     override suspend fun getTranscriptMatkul(): ApiEnvelope<TranscriptResponseDto> = error("unused")
     override suspend fun getPresensiDashboard(): ApiEnvelope<PresensiDashboardDto> = error("unused")
     override suspend fun getClassDetail(idKelas: String): ApiEnvelope<ClassDetailDto> = error("unused")
