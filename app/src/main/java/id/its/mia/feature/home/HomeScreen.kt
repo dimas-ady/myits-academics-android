@@ -48,14 +48,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.its.mia.core.database.entity.StudentProfileEntity
-import id.its.mia.core.designsystem.AmbientBackdrop
 import id.its.mia.core.designsystem.ExpressiveSectionHeader
 import id.its.mia.core.designsystem.ExpressiveShimmerCard
 import id.its.mia.core.designsystem.HeroGradientCard
@@ -78,17 +76,14 @@ fun HomeScreen(
     val fullName = state.profile?.nama?.ifBlank { "Mahasiswa" } ?: "Mahasiswa"
     val firstName = fullName.split(" ").firstOrNull().orEmpty().ifBlank { "Mahasiswa" }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        AmbientBackdrop()
-        Scaffold(
-            containerColor = Color.Transparent,
-            contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-            topBar = {
-                TopAppBar(
-                    windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.Transparent,
-                    ),
+    Scaffold(
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
+        topBar = {
+            TopAppBar(
+                windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                ),
                 title = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -270,7 +265,6 @@ fun HomeScreen(
                 }
             }
         }
-    }
     }
 }
 

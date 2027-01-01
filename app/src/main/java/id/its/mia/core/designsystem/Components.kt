@@ -1,6 +1,5 @@
 package id.its.mia.core.designsystem
 
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -36,125 +34,16 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-
-/**
- * Lightweight animated ambient backdrop that mimics a soft Gaussian blur
- * using Canvas radial gradients (no RenderEffect/GPU blur pass, API 26+ safe).
- * Adds a subtle architectural dot grid fading downward for tactile depth.
- */
-@Composable
-fun AmbientBackdrop(
-    modifier: Modifier = Modifier,
-    showDotGrid: Boolean = true,
-) {
-    val bg = MaterialTheme.colorScheme.background
-    val isDark = bg.luminance() < 0.5f
-    val primaryTint = MaterialTheme.colorScheme.primary
-    val secondaryTint = MaterialTheme.colorScheme.secondary
-    val dotTint = MaterialTheme.colorScheme.onBackground
-
-    val transition = rememberInfiniteTransition(label = "ambientBackdrop")
-    val driftPrimary by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 14_000, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "driftPrimary",
-    )
-    val driftSecondary by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 19_000, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "driftSecondary",
-    )
-
-    val primaryAlpha = if (isDark) 0.17f else 0.09f
-    val secondaryAlpha = if (isDark) 0.10f else 0.055f
-    val dotAlphaBase = if (isDark) 0.055f else 0.045f
-
-    Canvas(
-        modifier = modifier
-            .fillMaxSize()
-            .background(bg),
-    ) {
-        val w = size.width
-        val h = size.height
-
-        // Top-right soft radial pool (drifts gently)
-        val c1 = Offset(
-            x = w * (0.86f - 0.16f * driftPrimary),
-            y = h * (0.10f + 0.08f * driftPrimary),
-        )
-        val r1 = maxOf(w, h) * 0.58f
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    primaryTint.copy(alpha = primaryAlpha),
-                    Color.Transparent,
-                ),
-                center = c1,
-                radius = r1,
-            ),
-            radius = r1,
-            center = c1,
-        )
-
-        // Mid-left soft radial pool (slower, counter-phase)
-        val c2 = Offset(
-            x = w * (0.10f + 0.18f * driftSecondary),
-            y = h * (0.42f - 0.10f * driftSecondary),
-        )
-        val r2 = maxOf(w, h) * 0.52f
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    secondaryTint.copy(alpha = secondaryAlpha),
-                    Color.Transparent,
-                ),
-                center = c2,
-                radius = r2,
-            ),
-            radius = r2,
-            center = c2,
-        )
-
-        // Subtle architectural dot grid fading softly downward
-        if (showDotGrid) {
-            val spacing = 26.dp.toPx()
-            val dotRadius = 1.1.dp.toPx()
-            val maxFadeY = h * 0.55f
-            var y = spacing * 0.6f
-            while (y < maxFadeY) {
-                val fade = (1f - (y / maxFadeY)).coerceIn(0f, 1f)
-                val alpha = dotAlphaBase * fade * fade
-                var x = spacing * 0.5f
-                while (x < w) {
-                    drawCircle(
-                        color = dotTint.copy(alpha = alpha),
-                        radius = dotRadius,
-                        center = Offset(x, y),
-                    )
-                    x += spacing
-                }
-                y += spacing
-            }
-        }
-    }
-}
 
 @Composable
 fun HeroGradientCard(
     modifier: Modifier = Modifier,
     shape: Shape = MaterialTheme.shapes.extraLarge,
+    showMotif: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
     Box(
@@ -169,6 +58,62 @@ fun HeroGradientCard(
                 ),
             ),
     ) {
+        if (showMotif) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val w = size.width
+                val h = size.height
+                val strokeColor = Color.White
+
+                // Concentric architectural drafting arcs anchored top-right
+                val arcCenter = Offset(x = w * 0.96f, y = h * 0.14f)
+                val baseRadius = minOf(w, h) * 0.34f
+                val strokeWidth = 1.1.dp.toPx()
+                listOf(
+                    1.0f to 0.10f,
+                    1.55f to 0.075f,
+                    2.15f to 0.05f,
+                    2.8f to 0.032f,
+                ).forEach { (scale, alpha) ->
+                    drawCircle(
+                        color = strokeColor.copy(alpha = alpha),
+                        radius = baseRadius * scale,
+                        center = arcCenter,
+                        style = Stroke(width = strokeWidth),
+                    )
+                }
+
+                // Subtle drafting dot matrix concentrated on the right side
+                val spacing = 18.dp.toPx()
+                val dotRadius = 1.05.dp.toPx()
+                val startX = w * 0.42f
+                var y = spacing * 0.7f
+                while (y < h) {
+                    val vFade = (1f - (y / h) * 0.65f).coerceIn(0f, 1f)
+                    var x = startX
+                    while (x < w) {
+                        val hFade = ((x - startX) / (w - startX)).coerceIn(0f, 1f)
+                        val dotAlpha = 0.09f * hFade * hFade * vFade
+                        if (dotAlpha > 0.008f) {
+                            drawCircle(
+                                color = strokeColor.copy(alpha = dotAlpha),
+                                radius = dotRadius,
+                                center = Offset(x, y),
+                            )
+                        }
+                        x += spacing
+                    }
+                    y += spacing
+                }
+
+                // Diagonal hairline rule across the lower-right edge
+                drawLine(
+                    color = strokeColor.copy(alpha = 0.065f),
+                    start = Offset(x = w * 0.56f, y = h * 1.05f),
+                    end = Offset(x = w * 1.02f, y = h * 0.18f),
+                    strokeWidth = strokeWidth,
+                )
+            }
+        }
         content()
     }
 }
