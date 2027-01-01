@@ -131,7 +131,7 @@ fun SettingsScreen(
                                 fontWeight = FontWeight.SemiBold,
                             )
                             Text(
-                                text = "Blokir screenshot, perekaman layar, dan pratinjau di aplikasi terbaru agar NIK, nilai, dan presensi tetap aman.",
+                                text = "Cegah screenshot dan rekaman layar.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(top = 2.dp),
@@ -167,14 +167,11 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("Cek nilai otomatis", style = MaterialTheme.typography.bodyLarge)
-                                Text(
-                                    "Berjalan di latar belakang menggunakan sesi tersimpan.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
+                            Text(
+                                text = "Cek nilai otomatis",
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.weight(1f),
+                            )
                             Switch(
                                 checked = prefs.gradeCheckEnabled,
                                 onCheckedChange = { enabled ->
@@ -227,11 +224,6 @@ fun SettingsScreen(
                                     )
                                 }
                             }
-                            Text(
-                                text = "Batas minimum pengecekan latar belakang Android adalah 15 menit.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
                         }
                     }
                 }
@@ -259,14 +251,11 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("Warna dinamis (Material You)", style = MaterialTheme.typography.bodyLarge)
-                                Text(
-                                    "Tersedia di Android 12+",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
+                            Text(
+                                text = "Warna dinamis (Material You)",
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.weight(1f),
+                            )
                             Switch(
                                 checked = prefs.dynamicColor,
                                 onCheckedChange = viewModel::setDynamicColor,

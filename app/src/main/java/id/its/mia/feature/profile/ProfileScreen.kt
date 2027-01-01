@@ -195,7 +195,6 @@ fun ProfileScreen(
                     ProfileNavRow(
                         icon = Icons.Rounded.Badge,
                         title = "Biodata PDDIKTI",
-                        subtitle = "NIK disamarkan secara default",
                         onClick = onBiodataClick,
                     )
                 }
@@ -203,7 +202,6 @@ fun ProfileScreen(
                     ProfileNavRow(
                         icon = Icons.Rounded.HistoryEdu,
                         title = "Riwayat Cuti",
-                        subtitle = "Daftar pengajuan cuti akademik",
                         onClick = onCutiClick,
                     )
                 }
@@ -211,7 +209,6 @@ fun ProfileScreen(
                     ProfileNavRow(
                         icon = Icons.Rounded.Settings,
                         title = "Pengaturan",
-                        subtitle = "Notifikasi nilai, tema, dan keluar akun",
                         onClick = onSettingsClick,
                     )
                 }
@@ -248,7 +245,6 @@ private fun ProfileInfoRow(label: String, value: String) {
 private fun ProfileNavRow(
     icon: ImageVector,
     title: String,
-    subtitle: String,
     onClick: () -> Unit,
 ) {
     Card(
@@ -280,18 +276,12 @@ private fun ProfileNavRow(
                     modifier = Modifier.size(22.dp),
                 )
             }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f),
+            )
             Icon(
                 imageVector = Icons.Rounded.ChevronRight,
                 contentDescription = null,
