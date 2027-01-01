@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -197,27 +198,41 @@ fun AppDisclaimerDialog(
                         .padding(horizontal = 22.dp, vertical = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
-                    // Full red disclaimer notice
+                    // Full red disclaimer notice (consistent across light and dark mode)
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError,
+                        shape = RoundedCornerShape(10.dp),
+                        color = Color(0xFF9A2C2C),
+                        contentColor = Color.White,
+                        border = BorderStroke(1.dp, Color(0xFF7A1F1F)),
                     ) {
                         Column(
-                            modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text(
-                                text = "Aplikasi Tidak Resmi",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onError,
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.WarningAmber,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    text = "APLIKASI TIDAK RESMI",
+                                    style = MaterialTheme.typography.labelLarge.copy(
+                                        letterSpacing = 0.6.sp,
+                                    ),
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                )
+                            }
                             Text(
                                 text = "Proyek independen ini tidak berafiliasi dengan Institut Teknologi Sepuluh Nopember (ITS). Pengembang tidak bertanggung jawab atas kebocoran data, penyalahgunaan, maupun gangguan layanan.",
                                 style = MaterialTheme.typography.bodySmall.copy(lineHeight = 19.sp),
-                                color = MaterialTheme.colorScheme.onError.copy(alpha = 0.92f),
+                                color = Color.White.copy(alpha = 0.94f),
                             )
                         }
                     }
