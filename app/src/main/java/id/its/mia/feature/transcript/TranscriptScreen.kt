@@ -222,21 +222,6 @@ fun TranscriptScreen(
                     }
                 }
 
-                if (state.availableGrades.isNotEmpty()) {
-                    item {
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(state.availableGrades, key = { it }) { grade ->
-                                FilterChip(
-                                    selected = state.selectedGrade == grade,
-                                    onClick = { viewModel.onSelectGrade(grade) },
-                                    label = { Text(grade.ifBlank { "—" }) },
-                                    shape = CircleShape,
-                                )
-                            }
-                        }
-                    }
-                }
-
                 if (state.filteredCourses.isEmpty()) {
                     item {
                         Surface(

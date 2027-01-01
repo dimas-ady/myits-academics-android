@@ -23,10 +23,8 @@ data class TranscriptUiState(
     val semesterIpsEstimates: List<SemesterIpsEstimate> = emptyList(),
     val filteredCourses: List<TranscriptCourseEntity> = emptyList(),
     val availableSemesters: List<Pair<String, String>> = emptyList(),
-    val availableGrades: List<String> = emptyList(),
     val searchQuery: String = "",
     val selectedSemesterId: String? = null,
-    val selectedGrade: String? = null,
     val isRefreshing: Boolean = false,
     val isOffline: Boolean = false,
     val isSessionExpired: Boolean = false,
@@ -41,13 +39,10 @@ class TranscriptViewModel @Inject constructor(
 
     private val searchQuery = MutableStateFlow("")
     private val selectedSemesterId = MutableStateFlow<String?>(null)
-    private val selectedGrade = MutableStateFlow<String?>(null)
     private val isRefreshing = MutableStateFlow(false)
     private val isOffline = MutableStateFlow(false)
 
-    private val filterFlow = combine(searchQuery, selectedSemesterId, selectedGrade) { q, s, g ->
-        Triple(q, s, g)
-    }
+    private val filterFlow = combine(searchQuery, selectedSemesterId) { q, s -> q to s }
 
     val uiState: StateFlow<TranscriptUiState> = combine(
         repository.observeTranscript(),
@@ -55,7 +50,7 @@ class TranscriptViewModel @Inject constructor(
         sessionCoordinator.sessionState,
         isRefreshing,
         isOffline,
-    ) { cached, (query, smtFilter, gradeFilter), sessionState, refreshing, offline ->
+    ) { cached, (query, smtFilter), sessionState, refreshing, offline ->
         val ipsList = TranscriptCalculator.calculateSemesterIps(cached.courses, cached.semesters)
         val semMap = cached.semesters.associateBy({ it.id }, { it.nama })
         val availableSems = cached.courses
@@ -63,18 +58,13 @@ class TranscriptViewModel @Inject constructor(
             .distinct()
             .sortedDescending()
             .map { id -> id to (semMap[id] ?: id) }
-        val availableGrades = cached.courses
-            .mapNotNull { it.nilaiHuruf?.trim()?.takeIf(String::isNotEmpty) }
-            .distinct()
-            .sorted()
 
         val filtered = cached.courses.filter { c ->
             val matchesQuery = query.isBlank() ||
                 c.nama.contains(query, ignoreCase = true) ||
                 c.kodeMk.contains(query, ignoreCase = true)
             val matchesSmt = smtFilter == null || c.idSmt == smtFilter
-            val matchesGrade = gradeFilter == null || c.nilaiHuruf?.equals(gradeFilter, ignoreCase = true) == true
-            matchesQuery && matchesSmt && matchesGrade
+            matchesQuery && matchesSmt
         }
 
         TranscriptUiState(
@@ -85,10 +75,8 @@ class TranscriptViewModel @Inject constructor(
             semesterIpsEstimates = ipsList,
             filteredCourses = filtered,
             availableSemesters = availableSems,
-            availableGrades = availableGrades,
             searchQuery = query,
             selectedSemesterId = smtFilter,
-            selectedGrade = gradeFilter,
             isRefreshing = refreshing,
             isOffline = offline,
             isSessionExpired = sessionState == SessionState.EXPIRED,
@@ -120,10 +108,6 @@ class TranscriptViewModel @Inject constructor(
 
     fun onSelectSemester(idSmt: String?) {
         selectedSemesterId.value = if (selectedSemesterId.value == idSmt) null else idSmt
-    }
-
-    fun onSelectGrade(grade: String?) {
-        selectedGrade.value = if (selectedGrade.value == grade) null else grade
     }
 
     fun clearNewBadges() {
