@@ -1,7 +1,6 @@
 package id.its.mia.feature.attendance
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -96,7 +95,6 @@ fun AttendanceListScreen(
                 if (state.classes.isNotEmpty()) {
                     item {
                         val onHero = androidx.compose.ui.graphics.Color.White
-                        val totalFilled = state.classes.sumOf { it.jmlTerisi ?: 0 }
                         HeroGradientCard {
                             Row(
                                 modifier = Modifier
@@ -116,12 +114,6 @@ fun AttendanceListScreen(
                                         style = MaterialTheme.typography.displaySmall,
                                         fontWeight = FontWeight.Black,
                                         color = onHero,
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = "$totalFilled total pertemuan terisi",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = onHero.copy(alpha = 0.85f),
                                     )
                                 }
                                 Box(
@@ -185,9 +177,8 @@ private fun ActiveClassCard(
         .ifBlank { "MK" }
 
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -244,13 +235,9 @@ private fun ActiveClassCard(
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(top = 2.dp),
                 )
-                val meta = buildList {
-                    if (activeClass.isWajibPresensi) add("Wajib presensi")
-                    activeClass.jmlTerisi?.let { add("$it terisi") }
-                }.joinToString(" · ")
-                if (meta.isNotEmpty()) {
+                if (activeClass.isWajibPresensi) {
                     Text(
-                        text = meta,
+                        text = "Wajib presensi",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 2.dp),

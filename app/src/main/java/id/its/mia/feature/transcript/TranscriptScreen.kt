@@ -278,17 +278,11 @@ private fun IpsTrendCard(estimates: List<SemesterIpsEstimate>) {
                     modifier = Modifier.size(20.dp),
                 )
                 Text(
-                    text = "Estimasi IPS (berdasarkan transkrip)",
+                    text = "Estimasi IPS",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
             }
-            Text(
-                text = "Dihitung lokal dari sum(sxn)/sum(sks) untuk mata kuliah bernilai valid.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp),
-            )
             Spacer(modifier = Modifier.height(16.dp))
             Canvas(
                 modifier = Modifier
@@ -454,29 +448,11 @@ private fun TranscriptCourseCard(course: TranscriptCourseEntity) {
                 }
             }
             Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "${course.kodeMk} · ${course.sks} SKS",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    if (course.isNew) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        ) {
-                            Text(
-                                text = "Baru",
-                                style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-                            )
-                        }
-                    }
-                }
+                Text(
+                    text = "${course.kodeMk} · ${course.sks} SKS",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
                 Text(
                     text = course.nama,
                     style = MaterialTheme.typography.titleMedium,
