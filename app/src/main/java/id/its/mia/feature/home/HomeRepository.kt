@@ -103,10 +103,16 @@ class HomeRepository @Inject constructor(
                             ?: semesters.firstOrNull { it.isAktif == true }?.nama
                             ?: existing?.semesterAktif,
                         smtTempuh = keaktifan?.smtTempuh ?: existing?.smtTempuh,
-                        sksTempuh = info?.sksTempuh ?: keaktifan?.sksTempuh ?: existing?.sksTempuh,
-                        sksLulus = info?.sksLulus ?: keaktifan?.sksLulus ?: existing?.sksLulus,
+                        sksTempuh = info?.sksTempuh?.takeIf { it > 0 }
+                            ?: keaktifan?.sksTempuh?.takeIf { it > 0 }
+                            ?: existing?.sksTempuh,
+                        sksLulus = info?.sksLulus?.takeIf { it > 0 }
+                            ?: keaktifan?.sksLulus?.takeIf { it > 0 }
+                            ?: existing?.sksLulus,
                         sksTanpaC = keaktifan?.sksTanpaC ?: existing?.sksTanpaC,
-                        ipk = info?.ipk ?: keaktifan?.ipk ?: existing?.ipk,
+                        ipk = info?.ipk?.takeIf { it > 0.0 }
+                            ?: keaktifan?.ipk?.takeIf { it > 0.0 }
+                            ?: existing?.ipk,
                         sisaMasaStudi = keaktifan?.sisaMasaStudiLabel ?: existing?.sisaMasaStudi,
                         tahapKuliah = keaktifan?.tahapKuliahLabel ?: existing?.tahapKuliah,
                         jalurMasuk = keaktifan?.jalurMasukLabel ?: existing?.jalurMasuk,

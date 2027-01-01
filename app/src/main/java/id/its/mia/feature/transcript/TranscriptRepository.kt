@@ -110,11 +110,20 @@ class TranscriptRepository @Inject constructor(
         transcriptDao.replaceTranscript(merged, tahapEntities)
 
         profileDao.getProfileOnce()?.let { existing ->
+            val computedSksTempuh = merged.sumOf { it.sks }.takeIf { it > 0 }
+            val computedSksLulus = merged
+                .filter { TranscriptCalculator.isGradedForIps(it) && (it.nilaiAngka ?: 0.0) > 0.0 }
+                .sumOf { it.sks }
+                .takeIf { it > 0 }
             profileDao.upsertProfile(
                 existing.copy(
-                    ipk = response.ipk ?: existing.ipk,
-                    sksLulus = response.sksLulus ?: existing.sksLulus,
-                    sksTempuh = response.sksTempuh ?: existing.sksTempuh,
+                    ipk = response.ipk?.takeIf { it > 0.0 } ?: existing.ipk,
+                    sksLulus = response.sksLulus?.takeIf { it > 0 }
+                        ?: existing.sksLulus?.takeIf { it > 0 }
+                        ?: computedSksLulus,
+                    sksTempuh = response.sksTempuh?.takeIf { it > 0 }
+                        ?: existing.sksTempuh?.takeIf { it > 0 }
+                        ?: computedSksTempuh,
                 ),
             )
         }
